@@ -131,7 +131,7 @@
   function finish(sh) {
     sh.done = true; sh.doneAt = now;
     if (sh !== latest || !stat) return;
-    stat.innerHTML = '<div class="stat-top"><b>Delivered in ' + eta(sh.hours) + '</b><span>' + C[sh.f][0] + ' to ' + C[sh.t][0] + '</span></div><p class="stat-note">Live tracking like this is built into <a href="carrier-tms-wms-software.html">Cardeal Core</a>. Send another load any time.</p>';
+    stat.innerHTML = '<div class="stat-top"><b>Delivered in ' + eta(sh.hours) + '</b><span>' + C[sh.f][0] + ' to ' + C[sh.t][0] + '</span></div><p class="stat-note">This is the kind of creativity and ideas we bring to every build at Cardeal Studio. Send another load any time.</p>';
     if (live) live.textContent = "Delivered to " + C[sh.t][0] + ".";
   }
 
