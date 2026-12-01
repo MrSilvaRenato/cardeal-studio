@@ -23,7 +23,8 @@ FOOTER_NAV = ('<nav aria-label="Footer">'
   '<a href="custom-logistics-software-brisbane.html">Logistics software</a>'
   '<a href="local-seo-freight-companies.html">Local SEO</a>'
   '<a href="blog.html">Blog</a>'
-  '<a href="index.html#contact">Contact</a></nav>')
+  '<a href="index.html#contact">Contact</a>'
+  '<a href="privacy.html">Privacy</a></nav>')
 
 def esc(s): return s.replace("&", "&amp;").replace('"', "&quot;")
 
@@ -60,6 +61,7 @@ def head(title, desc, file, extra="", og_type="website"):
 {FONTS}
 <link rel="stylesheet" href="style.css">
 {extra}
+<script src="track.js" defer></script>
 </head>
 <body>
 '''
@@ -278,10 +280,30 @@ def build_blog_index():
     html += cta("Need help with any of this?", "Request a free audit and we will reply within 48 hours.") + footer()
     open("blog.html", "w", encoding="utf-8").write(html)
 
+
+# ---------------------------------------------------------------- privacy
+def build_privacy():
+    desc = "How Cardeal Studio counts website visits without cookies or stored IP addresses, and how we handle the details you send through our contact form."
+    html = head("Privacy Policy | Cardeal Studio", desc, "privacy.html", breadcrumb([("Home", "index.html"), ("Privacy", "privacy.html")])) + header()
+    html += hero("Privacy policy", "Short and plain: what we collect, why, and who to ask.", ctas=False)
+    html += """<section class="section"><div class="wrap"><article class="post">
+<h2>Website statistics</h2>
+<p>We count visits to this website with our own system, not Google Analytics. We record the page visited, the site that referred you, your approximate region (state or country), and whether you used a phone, tablet or computer. We do not use cookies and we do not store your IP address. The IP address is used for a moment to work out your region and to create a visitor code that changes every day, so a person cannot be followed from one day to the next. If your browser sends a Do Not Track signal, we do not count the visit.</p>
+<h2>Contact form</h2>
+<p>When you send the contact form we receive your name, email and message, and any details you add. We use them only to reply to you and to prepare a quote. The form is processed by Formspree, which passes the message to us. We do not sell or share your details.</p>\n<h2>Location data</h2>\n<p>Approximate regions come from the IP geolocation database by <a href=\"https://db-ip.com\" rel=\"noopener\">DB-IP.com</a>.</p>
+<h2>Google Search Console</h2>
+<p>We use Google Search Console to see which searches lead to this site. It reports on search activity and does not identify individual visitors.</p>
+<h2>Your rights</h2>
+<p>Ask us to see, correct or delete anything we hold about you by emailing <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>. Cardeal Studio is operated by Renato Silva, ABN 78 624 472 980, Brisbane, Queensland, Australia.</p>
+</article></div></section>
+"""
+    html += footer()
+    open("privacy.html", "w", encoding="utf-8").write(html)
+
 # ---------------------------------------------------------------- patch existing pages
 def patch_existing():
     for f in glob.glob("*.html"):
-        if f in [s["file"] for s in SERVICES] + [p["file"] for p in POSTS] + ["blog.html"]:
+        if f in [s["file"] for s in SERVICES] + [p["file"] for p in POSTS] + ["blog.html", "privacy.html"]:
             continue
         s = open(f, encoding="utf-8").read(); o = s
         if f != "404.html":
@@ -317,13 +339,15 @@ def patch_existing():
                    "club-management-software.html": [("Web design and software for your business", "index.html#services"), ("Custom software development in Brisbane", "custom-logistics-software-brisbane.html")],
                    "airbnb-guest-guide-software.html": [("Web design for your business", "web-design-transport-companies-brisbane.html"), ("Local SEO and Google Business Profile", "local-seo-freight-companies.html")]}[f]
             s = s.replace('<section class="section dark">', related(rel) + '<section class="section dark">', 1)
+        if f != "404.html" and "track.js" not in s:
+            s = s.replace("</head>", '<script src="track.js" defer></script>\n</head>', 1)
         if s != o:
             open(f, "w", encoding="utf-8").write(s)
 
 # ---------------------------------------------------------------- sitemap
 def sitemap():
     pages = [("index.html", "1.0")] + [(f, "0.8") for f in ["carrier-tms-wms-software.html", "club-management-software.html", "airbnb-guest-guide-software.html"]] \
-        + [(s["file"], "0.8") for s in SERVICES] + [("blog.html", "0.6")] + [(p["file"], "0.6") for p in POSTS]
+        + [(s["file"], "0.8") for s in SERVICES] + [("blog.html", "0.6"), ("privacy.html", "0.2")] + [(p["file"], "0.6") for p in POSTS]
     out = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
     for f, pr in pages:
         loc = BASE + "/" + ("" if f == "index.html" else f)
@@ -335,6 +359,7 @@ if __name__ == "__main__":
     for s in SERVICES: build_service(s)
     for p in POSTS: build_post(p)
     build_blog_index()
+    build_privacy()
     patch_existing()
     sitemap()
     print("built", len(SERVICES), "service pages,", len(POSTS), "posts, blog index, sitemap")

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Cardeal Studio admin</title>
+<link rel="icon" href="../favicon.png" type="image/png">
+<style>
+:root{--ink:#0A1A33;--panel:#0F2547;--line:#25395F;--text:#E8EEFA;--muted:#9DB0D3;--cobalt:#2455FF;--signal:#4FF0D0;--bad:#FF6B7A;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:var(--text);font-size:15px;line-height:1.5}
+a{color:var(--signal)}button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.btn{background:var(--cobalt);color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:600;cursor:pointer}
+.btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--text)}
+.btn.bad{background:transparent;border:1.5px solid var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{width:100%;padding:10px 12px;background:#0A1A33;color:#fff;border:1.5px solid #34507F;border-radius:10px}
+textarea{resize:vertical;min-height:90px}label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.login{max-width:380px;margin:12vh auto;padding:28px;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:grid;gap:16px}
+.login img{height:44px;justify-self:start}.err{color:var(--bad);min-height:1.4em;margin:0}
+header.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 24px;border-bottom:1px solid var(--line)}
+header.top img{height:34px}header.top nav{display:flex;gap:6px;flex:1}
+header.top nav button{background:none;border:0;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;font-weight:600}
+header.top nav button[aria-current=page]{background:var(--panel);color:#fff}
+main{max-width:1100px;margin:0 auto;padding:24px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:18px 0}
+.tile,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.tile b{display:block;font-size:30px;line-height:1.15;font-variant-numeric:tabular-nums}.tile span{color:var(--muted);font-size:13px}
+.tile.live b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--signal);margin-right:8px;vertical-align:middle}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-top:14px}
+h2{font-size:16px;margin:0 0 12px}.list{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;font-size:14px}
+.list .bar{grid-column:1/-1;height:4px;background:#1B3260;border-radius:9px;overflow:hidden}.list .bar i{display:block;height:100%;background:var(--cobalt)}
+.list .k{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list .n{color:var(--muted);font-variant-numeric:tabular-nums}
+.empty{color:var(--muted);margin:0}
+svg.chart{width:100%;height:190px;display:block}svg.chart rect{fill:var(--cobalt)}svg.chart rect:hover{fill:var(--signal)}svg.chart text{fill:var(--muted);font-size:11px}
+.split{display:grid;grid-template-columns:260px 1fr;gap:18px;margin-top:18px}@media(max-width:800px){.split{grid-template-columns:1fr}}
+.plist{display:grid;gap:6px;align-content:start}
+.plist button{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--text);padding:10px 12px;border-radius:10px;cursor:pointer}
+.plist button[aria-current=true]{border-color:var(--signal)}.plist small{display:block;color:var(--muted)}
+.form{display:grid;gap:14px}.count{font-size:12px}.count.ok{color:var(--signal)}.count.warn{color:var(--bad)}
+.toast{position:fixed;right:20px;bottom:20px;max-width:420px;background:#12305F;border:1px solid var(--signal);padding:12px 16px;border-radius:12px;white-space:pre-wrap;font-size:13px}
+.toast.bad{border-color:var(--bad)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <img src="../assets/cardeal-studio-logo-header.png" alt="Cardeal Studio">
+  <form id="loginForm" class="form">
+    <label>Email<input id="email" type="email" autocomplete="username" required></label>
+    <label>Password<input id="pass" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="loginErr" role="alert"></p>
+    <button class="btn" type="submit">Log in</button>
+  </form>
+</div>
+
+<div id="appView" hidden>
+  <header class="top">
+    <img src="../assets/cardeal-studio-logo-header.png" alt="Cardeal Studio">
+    <nav aria-label="Admin"><button data-tab="dash">Dashboard</button><button data-tab="posts">Blog posts</button><button data-tab="text">Page text</button></nav>
+    <button class="btn" id="publishBtn" type="button">Publish site</button>
+    <button class="btn ghost" id="logoutBtn" type="button">Log out</button>
+  </header>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  var TOKEN = "", $ = function (id) { return document.getElementById(id); };
+  var TEXT_KEYS = [
+    ["hero_h1", "Home page headline", 1], ["hero_lead", "Home page intro paragraph", 3], ["contact_lead", "Contact section intro", 3]
+  ];
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function num(n) { return Number(n || 0).toLocaleString("en-AU"); }
+
+  function api(path, opt) {
+    opt = opt || {}; var h = { "Content-Type": "application/json" };
+    if (TOKEN) h.Authorization = TOKEN;
+    return fetch(path, { method: opt.method || "GET", headers: h, body: opt.body ? JSON.stringify(opt.body) : undefined }).then(function (r) {
+      if (r.status === 401 || r.status === 403) { logout(); throw new Error("Session expired. Log in again."); }
+      return r.text().then(function (t) {
+        var j = t ? JSON.parse(t) : {};
+        if (!r.ok) throw new Error(j.message || ("Request failed (" + r.status + ")"));
+        return j;
+      });
+    });
+  }
+  function toast(msg, bad) {
+    var t = $("toast"); t.textContent = msg; t.className = "toast" + (bad ? " bad" : ""); t.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, bad ? 7000 : 3500);
+  }
+
+  /* ---------- login ---------- */
+  function show(logged) { $("loginView").hidden = logged; $("appView").hidden = !logged; if (logged) go(sessionStorage.getItem("tab") || "dash"); }
+  function logout() { TOKEN = ""; sessionStorage.removeItem("tok"); show(false); }
+  function login(email, pass) {
+    var body = { identity: email, password: pass };
+    function attempt(url) {
+      return fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    }
+    return attempt("/api/collections/_superusers/auth-with-password").then(function (r) {
+      return r.status === 404 ? attempt("/api/admins/auth-with-password") : r;
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error("Email or password is not right."); return j; }); });
+  }
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault(); $("loginErr").textContent = "";
+    login($("email").value.trim(), $("pass").value).then(function (j) {
+      TOKEN = j.token; sessionStorage.setItem("tok", TOKEN); $("pass").value = ""; show(true);
+    }).catch(function (er) { $("loginErr").textContent = er.message; });
+  });
+  $("logoutBtn").addEventListener("click", logout);
+  $("publishBtn").addEventListener("click", function () {
+    var b = this; b.disabled = true; b.textContent = "Publishing...";
+    api("/api/publish", { method: "POST", body: {} }).then(function (j) { toast("Published.\n" + (j.output || "").trim()); })
+      .catch(function (er) { toast(er.message, true); }).then(function () { b.disabled = false; b.textContent = "Publish site"; });
+  });
+  document.querySelector("header.top nav").addEventListener("click", function (e) { var t = e.target.getAttribute("data-tab"); if (t) go(t); });
+
+  function go(tab) {
+    sessionStorage.setItem("tab", tab);
+    document.querySelectorAll("header.top nav button").forEach(function (b) { b.setAttribute("aria-current", b.getAttribute("data-tab") === tab ? "page" : "false"); });
+    ({ dash: dashboard, posts: posts, text: pageText })[tab]();
+  }
+
+  /* ---------- dashboard ---------- */
+  var regionNames = typeof Intl !== "undefined" && Intl.DisplayNames ? new Intl.DisplayNames(["en"], { type: "region" }) : null;
+  function country(c) { try { return regionNames ? regionNames.of(c) : c; } catch (e) { return c; } }
+  function list(rows, label, empty) {
+    if (!rows.length) return '<p class="empty">' + (empty || "No data yet.") + "</p>";
+    var max = Math.max.apply(null, rows.map(function (r) { return r.n; }));
+    return '<ul class="list">' + rows.map(function (r) {
+      return '<li><span class="k" title="' + esc(label(r)) + '">' + esc(label(r)) + '</span><span class="n">' + num(r.n) + '</span><span class="bar"><i style="width:' + Math.max(2, r.n / max * 100) + '%"></i></span></li>';
+    }).join("") + "</ul>";
+  }
+  function chart(daily, days) {
+    var map = {}; daily.forEach(function (d) { map[d.d] = d.views; });
+    var pts = [], today = new Date();
+    for (var i = days - 1; i >= 0; i--) { var d = new Date(today.getTime() - i * 864e5).toISOString().slice(0, 10); pts.push([d, map[d] || 0]); }
+    var max = Math.max(1, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
+    var W = 1000, H = 170, bw = W / pts.length;
+    var bars = pts.map(function (p, i) {
+      var h = p[1] / max * (H - 10);
+      return '<rect x="' + (i * bw + bw * .12) + '" y="' + (H - h) + '" width="' + bw * .76 + '" height="' + Math.max(h, p[1] ? 2 : 0) + '" rx="2"><title>' + p[0] + ": " + p[1] + " views</title></rect>";
+    }).join("");
+    return '<svg class="chart" viewBox="0 0 ' + W + " " + (H + 20) + '" preserveAspectRatio="none" role="img" aria-label="Views per day">' + bars +
+      '<text x="0" y="' + (H + 16) + '">' + pts[0][0] + '</text><text x="' + W + '" y="' + (H + 16) + '" text-anchor="end">' + pts[pts.length - 1][0] + "</text></svg>";
+  }
+  function dashboard(days) {
+    days = days || +sessionStorage.getItem("days") || 30; sessionStorage.setItem("days", days);
+    var m = $("main"); m.innerHTML = '<p class="empty">Loading...</p>';
+    api("/api/stats?days=" + days).then(function (s) {
+      m.innerHTML =
+        '<div class="row"><h1 style="font-size:22px;margin:0" class="grow">Traffic</h1><label style="display:flex;align-items:center;gap:8px">Period<select id="period" style="width:auto">' +
+        [7, 30, 90, 365].map(function (d) { return '<option value="' + d + '"' + (d === days ? " selected" : "") + ">Last " + d + " days</option>"; }).join("") + "</select></label></div>" +
+        '<div class="tiles"><div class="tile"><b>' + num(s.views) + '</b><span>Page views</span></div>' +
+        '<div class="tile"><b>' + num(s.visitors) + '</b><span>Visitors (counted per day)</span></div>' +
+        '<div class="tile"><b>' + (s.visitors ? (s.views / s.visitors).toFixed(1) : "0") + '</b><span>Pages per visitor</span></div>' +
+        '<div class="tile live"><b>' + num(s.live) + '</b><span>Views in the last 30 minutes</span></div></div>' +
+        '<div class="card"><h2>Views per day</h2>' + chart(s.daily, Math.min(days, 90)) + "</div>" +
+        '<div class="grid"><div class="card"><h2>Top pages</h2>' + list(s.pages, function (r) { return r.k; }) + "</div>" +
+        '<div class="card"><h2>Where visitors are (state or region)</h2>' + list(s.regions, function (r) { return r.k + (r.c ? ", " + country(r.c) : ""); }, "No regions yet. They appear once the Nginx GeoIP setup is on.") + "</div>" +
+        '<div class="card"><h2>Countries</h2>' + list(s.countries, function (r) { return country(r.k); }) + "</div>" +
+        '<div class="card"><h2>Where they came from</h2>' + list(s.referrers, function (r) { return r.k; }, "No referrers yet. Direct visits are not listed.") + "</div>" +
+        '<div class="card"><h2>Campaign sources (utm_source)</h2>' + list(s.sources, function (r) { return r.k; }, "None yet.") + "</div>" +
+        '<div class="card"><h2>Devices</h2>' + list(s.devices, function (r) { return r.k; }) + "</div></div>";
+      $("period").addEventListener("change", function () { dashboard(+this.value); });
+    }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+  }
+
+  /* ---------- posts ---------- */
+  var PL = [], cur = null;
+  function posts(selId) {
+    var m = $("main");
+    api("/api/collections/posts/records?perPage=200&sort=-date").then(function (j) {
+      PL = j.items; if (selId === undefined) selId = cur;
+      m.innerHTML = '<div class="row"><h1 style="font-size:22px;margin:0" class="grow">Blog posts</h1><button class="btn" id="newPost" type="button">New post</button></div>' +
+        '<p class="empty" style="margin-top:6px">The three original guides are built into the site. Posts here are added to the blog after you press Publish site.</p>' +
+        '<div class="split"><div class="plist" id="plist"></div><div id="editor"></div></div>';
+      $("plist").innerHTML = PL.length ? PL.map(function (p) {
+        return '<button type="button" data-id="' + p.id + '" aria-current="' + (p.id === selId) + '">' + esc(p.title) + "<small>" + (p.published ? "Published" : "Draft") + " &middot; " + esc(p.date || "") + "</small></button>";
+      }).join("") : '<p class="empty">No posts yet.</p>';
+      $("plist").addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) edit(b.getAttribute("data-id")); });
+      $("newPost").addEventListener("click", function () { edit(null); });
+      if (selId) edit(selId); else if (selId === null) edit(null);
+    }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+  }
+  function slugify(s) { return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80); }
+  function counter(id, el, lo, hi) {
+    var c = $(id), n = el.value.length; c.textContent = n + " characters (aim for " + lo + " to " + hi + ")";
+    c.className = "count " + (n >= lo && n <= hi ? "ok" : "warn");
+  }
+  function edit(id) {
+    cur = id; document.querySelectorAll("#plist button").forEach(function (b) { b.setAttribute("aria-current", b.getAttribute("data-id") === id); });
+    var p = PL.filter(function (x) { return x.id === id; })[0] || { title: "", slug: "", seo_title: "", description: "", body: "", date: new Date().toISOString().slice(0, 10), read_min: 4, published: false };
+    $("editor").innerHTML = '<form class="form card" id="pform">' +
+      '<label>Title (the page heading)<input id="f_title" value="' + esc(p.title) + '" required></label>' +
+      '<label>Web address<input id="f_slug" value="' + esc(p.slug) + '" pattern="[a-z0-9-]+" required><span class="count" id="slugOut">Page will be at /blog-' + esc(p.slug || "your-slug") + ".html</span></label>" +
+      '<label>Search title<input id="f_seo" value="' + esc(p.seo_title) + '" placeholder="Leave blank to use the title + | Cardeal Studio"><span class="count" id="c_seo"></span></label>' +
+      '<label>Search description<textarea id="f_desc" rows="3">' + esc(p.description) + '</textarea><span class="count" id="c_desc"></span></label>' +
+      '<div class="row"><label class="grow">Date<input id="f_date" type="date" value="' + esc(p.date) + '" required></label><label class="grow">Minutes to read<input id="f_read" type="number" min="1" max="60" value="' + esc(p.read_min || 4) + '"></label></div>' +
+      '<label>Article (HTML: &lt;p&gt;, &lt;h2&gt;, &lt;ul class="ticks"&gt;&lt;li&gt;, &lt;a href&gt;)<textarea id="f_body" rows="16" style="font-family:ui-monospace,Menlo,monospace;font-size:13px">' + esc(p.body) + "</textarea></label>" +
+      '<label style="display:flex;gap:10px;align-items:center;font-size:15px;color:var(--text)"><input id="f_pub" type="checkbox" style="width:auto"' + (p.published ? " checked" : "") + "> Published (shown on the blog after you press Publish site)</label>" +
+      '<div class="row"><button class="btn" type="submit">Save</button>' + (id ? '<button class="btn bad" type="button" id="delBtn">Delete</button>' : "") + "</div></form>";
+    var seo = $("f_seo"), desc = $("f_desc"), title = $("f_title"), slug = $("f_slug");
+    function upd() { counter("c_seo", seo.value ? seo : { value: title.value + " | Cardeal Studio" }, 25, 65); counter("c_desc", desc, 70, 165); $("slugOut").textContent = "Page will be at /blog-" + (slug.value || "your-slug") + ".html"; }
+    title.addEventListener("input", function () { if (!id && !slug.dataset.touched) slug.value = slugify(title.value); upd(); });
+    slug.addEventListener("input", function () { slug.dataset.touched = 1; upd(); }); seo.addEventListener("input", upd); desc.addEventListener("input", upd); upd();
+    $("pform").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = { title: title.value.trim(), slug: slug.value.trim(), seo_title: seo.value.trim(), description: desc.value.trim(), date: $("f_date").value, read_min: +$("f_read").value || 4, body: $("f_body").value, published: $("f_pub").checked };
+      api(id ? "/api/collections/posts/records/" + id : "/api/collections/posts/records", { method: id ? "PATCH" : "POST", body: d })
+        .then(function (r) { toast("Saved. Press Publish site to put it on the blog."); cur = r.id; posts(r.id); }).catch(function (er) { toast(er.message, true); });
+    });
+    if (id) { var del = $("delBtn"); del.addEventListener("click", function () {
+      if (!del.dataset.sure) { del.dataset.sure = 1; del.textContent = "Click again to delete"; return; }
+      api("/api/collections/posts/records/" + id, { method: "DELETE" }).then(function () { toast("Deleted. Press Publish site to remove the page."); cur = undefined; posts(undefined); }).catch(function (er) { toast(er.message, true); });
+    }); }
+  }
+
+  /* ---------- page text ---------- */
+  function pageText() {
+    var m = $("main");
+    api("/api/collections/content/records?perPage=200").then(function (j) {
+      var by = {}; j.items.forEach(function (r) { by[r.key] = r; });
+      m.innerHTML = '<h1 style="font-size:22px;margin:0 0 6px">Page text</h1><p class="empty">Leave a box empty to keep the text built into the page. Changes go live when you press Publish site.</p><form class="form" id="tform" style="margin-top:18px"></form>';
+      var f = $("tform");
+      f.innerHTML = TEXT_KEYS.map(function (k) {
+        return '<label>' + esc(k[1]) + '<textarea data-k="' + k[0] + '" rows="' + k[2] + '" placeholder="Using the default text">' + esc(by[k[0]] ? by[k[0]].value : "") + "</textarea></label>";
+      }).join("") + '<div><button class="btn" type="submit">Save text</button></div>';
+      f.addEventListener("submit", function (e) {
+        e.preventDefault();
+        Promise.all(Array.prototype.map.call(f.querySelectorAll("textarea"), function (t) {
+          var k = t.getAttribute("data-k"), r = by[k], v = t.value.trim();
+          if (r) return api("/api/collections/content/records/" + r.id, { method: "PATCH", body: { value: v } });
+          return v ? api("/api/collections/content/records", { method: "POST", body: { key: k, value: v } }) : null;
+        })).then(function () { toast("Saved. Press Publish site to update the page."); pageText(); }).catch(function (er) { toast(er.message, true); });
+      });
+    }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+  }
+
+  TOKEN = sessionStorage.getItem("tok") || ""; show(!!TOKEN);
+})();
+</script>
+</body>
+</html>

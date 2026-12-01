@@ -21,6 +21,11 @@ jobs:
         run: |
           rsync -avz --delete \
             --include='*.html' --include='style.css' --include='hero.js' --include='*.png' --include='assets/' \
-            --include='sitemap.xml' --include='robots.txt' \
+            --include='sitemap.xml' --include='robots.txt' --include='track.js' \
+            --include='admin/' --include='admin/**' --include='tools/' --include='tools/build_pages.py' --include='tools/sync_cms.py' \
             --exclude='*' \
             ./ ${{ secrets.DO_USER }}@${{ secrets.DO_HOST }}:/var/www/cardealstudio/
+
+      - name: Rebuild CMS pages
+        run: |
+          ssh ${{ secrets.DO_USER }}@${{ secrets.DO_HOST }} 'cd /var/www/cardealstudio && python3 tools/sync_cms.py || true'

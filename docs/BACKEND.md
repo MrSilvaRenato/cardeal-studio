@@ -1,0 +1,20 @@
+# Backend: visit counter, admin dashboard, CMS
+
+Everything runs on the same droplet. PocketBase (single binary, SQLite) listens on 127.0.0.1:8090 and Nginx proxies `/api/` to it. The admin app is the static page `/admin/`.
+
+## One-time server setup (PocketBase v0.23 or newer)
+1. Download PocketBase for Linux amd64 from pocketbase.io into `/opt/pocketbase/`. Copy `pb_migrations/` and `pb_hooks/` from this repo next to the binary.
+2. Create a service user and a systemd unit running `/opt/pocketbase/pocketbase serve --http=127.0.0.1:8090` with environment `TRACK_SALT=<long random string>` and `CARDEAL_SITE_ROOT=/var/www/cardealstudio`.
+3. Create your admin login once: `/opt/pocketbase/pocketbase superuser upsert you@example.com 'a-long-password'`. Migrations create the `visits`, `posts` and `content` collections on first start.
+4. Let that service user write the site: `sudo chown -R pocketbase:deploy /var/www/cardealstudio && sudo chmod -R g+w /var/www/cardealstudio` (the deploy user must be in the same group).
+5. Regions: `sudo apt install libnginx-mod-http-geoip2`, download the free DB-IP "IP to City Lite" `.mmdb` into `/var/lib/geoip/dbip-city-lite.mmdb`, and add the `geoip2` block from `deploy/nginx.conf` to `/etc/nginx/conf.d/geoip.conf`. Refresh the file monthly. DB-IP needs the credit already on the privacy page.
+6. In PocketBase settings, turn on the rate limiter for `/api/track`.
+
+## How it works
+- `track.js` (on every public page) posts path, referrer, screen width. The hook adds region from Nginx's headers and a visitor hash that changes daily. No cookie, no raw IP stored.
+- `/admin/` logs in with your superuser account and reads `/api/stats`.
+- Posts and page text are edited in the admin. **Publish site** runs `tools/sync_cms.py`, which regenerates static HTML (so Google sees plain pages). Every GitHub deploy runs it again afterwards.
+- Editable page text: elements marked `data-cms="key"` in `index.html` (`hero_h1`, `hero_lead`, `contact_lead`).
+
+## Later
+Search Console data: add a scheduled script that pulls the Search Analytics API into a `search` collection, then a tab in the admin.
