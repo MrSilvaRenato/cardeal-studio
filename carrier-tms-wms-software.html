@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carrier TMS and WMS Software for Small Australian Carriers | Cardeal Studio</title>
-<meta name="description" content="Transport and warehouse management software for small and mid-size Australian carriers: dispatch, proof of delivery, pallet tracking, linehaul bookings and a customer portal.">
+<title>Cardeal Core: Carrier TMS and WMS Software for Australian Carriers | Cardeal Studio</title>
+<meta name="description" content="Cardeal Core is transport and warehouse management software for Australian carriers: dispatch, driver app with proof of delivery, warehouse, linehaul bookings, customer portal and invoicing with Xero sync.">
 <link rel="canonical" href="https://www.cardealstudio.com.au/carrier-tms-wms-software.html">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Carrier TMS and WMS Software for Small Australian Carriers | Cardeal Studio">
-<meta property="og:description" content="Transport and warehouse management software for small and mid-size Australian carriers: dispatch, proof of delivery, pallet tracking, linehaul bookings and a customer portal.">
+<meta property="og:title" content="Cardeal Core: Carrier TMS and WMS Software for Australian Carriers | Cardeal Studio">
+<meta property="og:description" content="Cardeal Core is transport and warehouse management software for Australian carriers: dispatch, driver app with proof of delivery, warehouse, linehaul bookings, customer portal and invoicing with Xero sync.">
 <meta property="og:url" content="https://www.cardealstudio.com.au/carrier-tms-wms-software.html">
 <meta name="theme-color" content="#0A1A33">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A1A33'/%3E%3Cpath d='M7 23c0-9 8-5 10-10s3-4 8-4' stroke='%23fff' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='25' cy='9' r='3' fill='%23FFB547'/%3E%3C/svg%3E">
@@ -20,10 +20,10 @@
 {
  "@context": "https://schema.org",
  "@type": "SoftwareApplication",
- "name": "Cardeal Freight",
+ "name": "Cardeal Core",
  "applicationCategory": "BusinessApplication",
  "operatingSystem": "Web",
- "description": "Transport and warehouse management software for small and mid-size Australian carriers: dispatch, proof of delivery, pallet tracking, linehaul bookings and a customer portal.",
+ "description": "Cardeal Core is transport and warehouse management software for Australian carriers: dispatch, driver app with proof of delivery, warehouse, linehaul bookings, customer portal and invoicing with Xero sync.",
  "publisher": {
   "@type": "Organization",
   "name": "Cardeal Studio",
@@ -46,10 +46,18 @@
   },
   {
    "@type": "Question",
-   "name": "Does it replace my current system?",
+   "name": "Can I move across from my current system?",
    "acceptedAnswer": {
     "@type": "Answer",
-    "text": "It can replace spreadsheets or a rigid legacy TMS. We scope the cut-over with you so jobs keep moving during the change."
+    "text": "Yes. A migration workbook imports your clients, rates, stock and balances, shows a preview first and lets you undo any import, so you can test before committing."
+   }
+  },
+  {
+   "@type": "Question",
+   "name": "Does it connect to my accounting software?",
+   "acceptedAnswer": {
+    "@type": "Answer",
+    "text": "Invoices can sync to Xero, and the system also handles invoice runs, statements, reminders and debtors itself."
    }
   },
   {
@@ -72,7 +80,7 @@
 <main>
 <section class="hero page-hero"><div class="wrap">
 <h1>Transport and warehouse software for small carriers</h1>
-<p class="lead">Cardeal Freight combines dispatch, proof of delivery, inbound stock and invoicing in one system, built for carriers who have outgrown spreadsheets and do not want enterprise software.</p>
+<p class="lead">Cardeal Core runs the whole freight operation in one system: warehouse, dispatch, drivers, linehaul, customer portal and invoicing. It is built for carriers who want control without the rigid steps of enterprise software.</p>
 <div class="cta-row"><a class="btn" href="index.html#contact">Request a demo</a><a class="btn line" href="index.html#products">All products</a></div>
 </div></section>
 <section class="section"><div class="wrap product" style="border-top:0;padding-top:0">
@@ -80,12 +88,12 @@
 <h2 style="font-size:2rem;margin-bottom:14px">Who it is for</h2>
 <p class="lead" style="margin-bottom:26px">Local and regional pallet carriers, linehaul operators and small 3PLs that need job control, driver proof of delivery and light warehousing without a six-figure system.</p>
 <h2 style="font-size:2rem;margin-bottom:14px">What it does</h2>
-<ul class="ticks"><li>Jobs, dispatch and driver proof of delivery</li>
-<li>Rates and invoicing</li>
-<li>Inbound receiving, pallet labels and locations</li>
-<li>Pick and pack for light storage</li>
-<li>Linehaul bookings by the pallet or the whole truck, with other clients hidden from each other</li>
-<li>Customer portal with live tracking links</li></ul>
+<ul class="ticks"><li><b>Dispatch and drivers:</b> jobs, a driver app with photo proof of delivery, rates and fleet records</li>
+<li><b>Warehouse:</b> inbound receiving, pallet and ULD labels, locations, picking and storage billing</li>
+<li><b>Linehaul:</b> bookings by the pallet or the whole truck, lanes, rates, trip costs and profit, with other clients hidden from each other</li>
+<li><b>Customer portal:</b> clients book and track their freight and see only their own pricing</li>
+<li><b>Accounting:</b> invoice runs, statements, payment reminders, debtors and Xero sync</li>
+<li><b>Bookings API and import:</b> API keys and file import for customers who send bookings electronically</li></ul>
 </div>
 <div><div class="shot">
             <div class="win">
@@ -114,18 +122,19 @@
 </div></section>
 <section class="section founder"><div class="wrap">
 <div class="section-head"><h2>How we get you started</h2></div>
-<ol class="steps" style="grid-template-columns:repeat(3,1fr)"><li><h3>Map your rules</h3><p>We configure bookings, labels, connotes and proof of delivery to match how you work.</p></li>
-<li><h3>Load your data</h3><p>Customers, rates and drivers are imported so you start with real records.</p></li>
+<ol class="steps" style="grid-template-columns:repeat(3,1fr)"><li><h3>Import your data</h3><p>One workbook brings in depots, clients, SKUs, locations, vehicles, drivers, rates and opening balances. You preview it first and can undo any import.</p></li>
+<li><h3>Set your rules</h3><p>We configure bookings, labels, connotes and proof of delivery to match how you run your day.</p></li>
 <li><h3>Go live in stages</h3><p>Dispatch first, then the portal and warehouse, so the team learns one piece at a time.</p></li></ol>
 </div></section>
 <section class="section"><div class="wrap faq-wrap">
-<h2>Questions about Cardeal Freight</h2>
+<h2>Questions about Cardeal Core</h2>
 <div><details><summary>Is it a subscription or a one-off purchase?</summary><p>Both are possible. We can license it monthly or sell a perpetual licence, depending on what suits your business.</p></details>
-<details><summary>Does it replace my current system?</summary><p>It can replace spreadsheets or a rigid legacy TMS. We scope the cut-over with you so jobs keep moving during the change.</p></details>
+<details><summary>Can I move across from my current system?</summary><p>Yes. A migration workbook imports your clients, rates, stock and balances, shows a preview first and lets you undo any import, so you can test before committing.</p></details>
+<details><summary>Does it connect to my accounting software?</summary><p>Invoices can sync to Xero, and the system also handles invoice runs, statements, reminders and debtors itself.</p></details>
 <details><summary>Do you offer a demo?</summary><p>Yes. Request one and we will walk through it with your own job types.</p></details></div>
 </div></section>
 <section class="section dark"><div class="wrap">
-<div class="section-head" style="margin-bottom:28px"><h2>See Cardeal Freight on your own data</h2><p class="lead">Demos run on request. Tell us what you need and we will reply within 48 hours.</p></div>
+<div class="section-head" style="margin-bottom:28px"><h2>See Cardeal Core on your own data</h2><p class="lead">Demos run on request. Tell us what you need and we will reply within 48 hours.</p></div>
 <a class="btn" href="index.html#contact">Request a demo</a>
 </div></section>
 </main>
