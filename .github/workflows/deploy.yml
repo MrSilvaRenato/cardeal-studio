@@ -19,7 +19,7 @@ jobs:
 
       - name: Upload site
         run: |
-          rsync -avz --delete \
+          rsync -avz --delete --chmod=D2775,F664 \
             --include='*.html' --include='style.css' --include='hero.js' --include='*.png' --include='assets/' \
             --include='sitemap.xml' --include='robots.txt' --include='track.js' \
             --include='admin/' --include='admin/**' --include='tools/' --include='tools/build_pages.py' --include='tools/sync_cms.py' \

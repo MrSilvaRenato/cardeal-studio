@@ -3,6 +3,8 @@
 Static site: plain HTML, CSS and JS. No build step.
 
 ## Deploy (DigitalOcean droplet, Nginx, GitHub Actions)
+Fastest path: create an Ubuntu 24.04 droplet (Sydney, 1 GB is plenty), SSH in as root and run `deploy/setup-droplet.sh` (instructions at the top of the file). It does steps 1-4 below plus PocketBase and GeoIP. Details in docs/BACKEND.md.
+
 1. On the droplet: `sudo mkdir -p /var/www/cardealstudio && sudo chown $USER /var/www/cardealstudio`
 2. Copy `deploy/nginx.conf` to `/etc/nginx/sites-available/cardealstudio`, symlink to `sites-enabled`, then `sudo nginx -t && sudo systemctl reload nginx`
 3. GoDaddy DNS: A record `@` and `www` to the droplet IP
