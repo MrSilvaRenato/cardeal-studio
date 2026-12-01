@@ -218,3 +218,16 @@ footer { background: #07122A; color: #9DB0D3; padding: 52px 0; font-size: 0.94re
 .logo-badge { display: inline-block; background: #020A18; border-radius: 12px; padding: 12px 20px; margin-bottom: 16px; }
 .logo-badge img { display: block; height: 52px; width: auto; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* SEO pages */
+.post { max-width: 72ch; }
+.post h2 { font-size: 1.6rem; margin: 36px 0 12px; }
+.post p { margin-bottom: 14px; color: var(--ink); }
+.post a, .related a { color: var(--cobalt); font-weight: 600; }
+.post .ticks { margin: 0 0 14px; }
+.related { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+a.plain { text-decoration: none; }
+a.plain:hover { color: var(--cobalt); }
+.why-grid h3 a { text-decoration: none; }
+.why-grid h3 a:hover { color: var(--cobalt); }
+.page-hero::after { display: none; }
