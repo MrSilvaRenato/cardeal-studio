@@ -20,7 +20,7 @@ jobs:
       - name: Upload site
         run: |
           rsync -avz --delete \
-            --include='*.html' --include='style.css' --include='hero.js' \
+            --include='*.html' --include='style.css' --include='hero.js' --include='*.png' --include='assets/' \
             --include='sitemap.xml' --include='robots.txt' \
             --exclude='*' \
             ./ ${{ secrets.DO_USER }}@${{ secrets.DO_HOST }}:/var/www/cardealstudio/
