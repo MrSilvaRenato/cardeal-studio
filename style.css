@@ -183,7 +183,7 @@ footer { background: #07122A; color: #9DB0D3; padding: 52px 0; font-size: 0.94re
 @media (max-width: 980px) {
   .hero-grid, .product, .product.flip, .founder-grid, .faq-wrap, .contact-grid, .minis { grid-template-columns: 1fr; }
   .product.flip .copy { order: 0; }
-  .mapbox { height: 400px; }
+  .mapbox { height: 340px; }
   .hero { padding-top: 120px; }
   .proof ul { grid-template-columns: 1fr 1fr; }
   .svc { grid-template-columns: 60px 1fr; }
