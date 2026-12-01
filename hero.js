@@ -10,27 +10,19 @@
   var MAINLAND = [[142.5,-10.7],[143.9,-14.3],[145.3,-15.0],[145.9,-16.9],[146.3,-19.0],[147.0,-19.3],[148.7,-20.3],[149.2,-21.1],[150.5,-22.5],[150.8,-23.4],[151.3,-23.9],[152.5,-24.9],[153.2,-25.5],[153.1,-26.7],[153.4,-27.5],[153.55,-28.2],[153.6,-28.9],[153.0,-30.3],[152.5,-32.0],[151.8,-32.9],[151.2,-33.9],[150.8,-34.4],[150.1,-36.0],[149.9,-37.5],[148.0,-37.8],[146.4,-39.1],[145.0,-38.3],[143.5,-38.85],[141.5,-38.4],[140.0,-37.5],[139.7,-36.8],[138.5,-35.6],[138.1,-34.2],[137.0,-35.2],[136.6,-34.3],[137.8,-33.0],[136.0,-34.7],[134.5,-33.2],[133.0,-32.2],[131.0,-31.5],[128.9,-31.7],[126.0,-32.3],[124.0,-33.8],[122.0,-34.0],[120.0,-33.9],[117.9,-35.0],[115.1,-34.4],[115.7,-33.3],[115.7,-31.9],[114.6,-28.8],[113.4,-25.5],[113.7,-24.0],[114.1,-21.8],[116.8,-20.7],[118.6,-20.3],[122.2,-18.0],[123.5,-17.0],[125.0,-15.5],[126.5,-13.8],[129.6,-14.9],[130.3,-12.5],[130.8,-12.4],[132.5,-11.5],[136.0,-12.0],[136.8,-12.2],[136.0,-15.2],[139.0,-17.5],[140.5,-17.6],[141.6,-15.5],[141.6,-13.0],[142.1,-11.0]];
   var TAS = [[144.7,-40.7],[146.5,-41.0],[148.3,-40.9],[148.3,-42.2],[147.9,-43.2],[146.9,-43.6],[145.8,-42.9],[145.2,-42.2]];
 
-  // key: name, lon, lat, label side (0 = none), minor (hidden label on small screens)
+  // key: state name, lon, lat (capital), label side (-1 = left), short code
   var C = {
-    bne: ["Brisbane", 153.03, -27.47, 1, 0],
-    syd: ["Sydney", 151.21, -33.87, 1, 0],
-    mel: ["Melbourne", 144.96, -37.81, 1, 0],
-    hob: ["Hobart", 147.33, -42.88, 1, 0],
-    adl: ["Adelaide", 138.60, -34.93, 1, 0],
-    per: ["Perth", 115.86, -31.95, -1, 0],
-    drw: ["Darwin", 130.84, -12.46, 1, 0],
-    asp: ["Alice Springs", 133.88, -23.70, 1, 1],
-    cns: ["Cairns", 145.77, -16.92, 1, 1],
-    tsv: ["Townsville", 146.82, -19.26, 1, 1],
-    mky: ["Mackay", 149.19, -21.14, 1, 1],
-    rok: ["Rockhampton", 150.51, -23.38, 0, 1],
-    gla: ["Gladstone", 151.26, -23.84, 0, 1],
-    twb: ["Toowoomba", 151.95, -27.56, 0, 1]
+    qld: ["Queensland", 153.03, -27.47, 1, 0, "QLD"],
+    nsw: ["New South Wales", 151.21, -33.87, 1, 0, "NSW"],
+    vic: ["Victoria", 144.96, -37.81, 1, 0, "VIC"],
+    tas: ["Tasmania", 147.33, -42.88, 1, 0, "TAS"],
+    sa: ["South Australia", 138.60, -34.93, 1, 0, "SA"],
+    wa: ["Western Australia", 115.86, -31.95, -1, 0, "WA"],
+    nt: ["Northern Territory", 130.84, -12.46, 1, 0, "NT"]
   };
   var R = [
-    ["bne","syd",.10],["bne","mel",.10],["bne","adl",.12],["bne","per",.10],["bne","drw",.12],["bne","hob",.08],
-    ["bne","cns",-.10],["bne","tsv",-.10],["bne","mky",-.10],["bne","rok",-.10],["bne","gla",-.10],["bne","twb",-.2],
-    ["syd","mel",.14],["mel","adl",.14],["adl","per",.10],["mel","hob",.15],["adl","asp",.06],["asp","drw",.06]
+    ["qld","nsw",.10],["qld","vic",.10],["qld","sa",.12],["qld","wa",.10],["qld","nt",.12],["qld","tas",.08],
+    ["nsw","vic",.14],["vic","sa",.14],["sa","wa",.10],["vic","tas",.15],["sa","nt",.08]
   ];
 
   var W, H, dpr, s, ox, oy, P, routes, bg, bgctx, hubPulse = 0, now = 0;
@@ -111,10 +103,10 @@
 
   var hint = document.getElementById("mapHint"), stat = document.getElementById("mapStat"), live = document.getElementById("mapLive");
   var selF = document.getElementById("fromSel"), selT = document.getElementById("toSel"), btn = document.getElementById("sendBtn");
-  var HINT = "Send a load: tap two cities on the map, or choose below.";
+  var HINT = "Send a load: tap two states on the map, or choose below.";
 
   function send(f, t) {
-    if (f === t) { if (hint) hint.textContent = "Choose two different cities."; return; }
+    if (f === t) { if (hint) hint.textContent = "Choose two different states."; return; }
     var a = P[f], b = P[t], c1 = curve(a, b, 0.14), c2 = curve(a, b, -0.14);
     var c = c1.cy <= c2.cy ? c1 : c2, bend = c1.cy <= c2.cy ? 0.14 : -0.14;
     var km = roadKm(f, t), hours = km / 80;
@@ -139,7 +131,7 @@
     Object.keys(C).sort(function (x, y) { return C[x][0] < C[y][0] ? -1 : 1; }).forEach(function (k) {
       selF.add(new Option(C[k][0], k)); selT.add(new Option(C[k][0], k));
     });
-    selF.value = "bne"; selT.value = "per";
+    selF.value = "qld"; selT.value = "wa";
   }
   if (btn) btn.addEventListener("click", function () { send(selF.value, selT.value); });
 
@@ -157,7 +149,7 @@
   cv.addEventListener("click", function (e) {
     var p = pos(e), k = nodeAt(p[0], p[1]);
     if (!k) { origin = null; if (hint) hint.textContent = HINT; if (reduce) draw(); return; }
-    if (!origin) { origin = k; if (selF) selF.value = k; if (hint) hint.textContent = "From " + C[k][0] + ". Now tap a destination."; }
+    if (!origin) { origin = k; if (selF) selF.value = k; if (hint) hint.textContent = "From " + C[k][0] + ". Now tap a destination state."; }
     else if (origin === k) { origin = null; if (hint) hint.textContent = HINT; }
     else send(origin, k);
     if (reduce) draw();
@@ -166,7 +158,7 @@
   /* ---------- drawing ---------- */
   function label(p, text, bold, side) {
     var off = bold ? 15 : 9;
-    ctx.font = (bold ? "600 14px " : "500 12.5px ") + "Figtree, system-ui, sans-serif";
+    ctx.font = (bold ? "600 14px " : "600 12.5px ") + "Figtree, system-ui, sans-serif";
     ctx.textBaseline = "middle";
     var tw = ctx.measureText(text).width, left = side < 0 || p.x + off + tw > W - 4;
     ctx.fillStyle = bold ? "#FFFFFF" : "#C4D1EA";
@@ -252,14 +244,14 @@
 
     var small = s < 9.5;
     Object.keys(P).forEach(function (k) {
-      var p = P[k], d = p.d, hub = k === "bne";
+      var p = P[k], d = p.d, hub = k === "qld";
       if (hub) {
         var pr = 14 + Math.sin(hubPulse) * 4;
         ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, 6.283); ctx.fillStyle = "rgba(36,85,255,0.28)"; ctx.fill();
       }
       dot(p, hub ? 6 : (d[3] ? 4 : 3), hub ? "#FFFFFF" : (d[3] ? "#9DB9FF" : "#7C9DF0"));
       if (hover === k) { ctx.beginPath(); ctx.arc(p.x, p.y, 9, 0, 6.283); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.5; ctx.stroke(); }
-      if ((d[3] && !(small && d[4])) || hover === k) label(p, d[0], hub, d[3] || 1);
+      if ((d[3] && !(small && d[4])) || hover === k) label(p, d[5], hub, d[3] || 1);
     });
 
     ships = ships.filter(drawShip);
