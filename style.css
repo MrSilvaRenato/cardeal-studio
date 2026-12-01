@@ -206,3 +206,9 @@ footer { background: #07122A; color: #9DB0D3; padding: 52px 0; font-size: 0.94re
 .page-hero { padding-bottom: 80px; }
 .page-hero h1 { max-width: 18ch; }
 @media (max-width: 980px) { .founder .steps { grid-template-columns: 1fr !important; } }
+
+.why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 56px; }
+.why-grid article { border-top: 3px solid var(--cobalt); padding-top: 18px; }
+.why-grid h3 { margin-bottom: 8px; font-size: 1.4rem; }
+.why-grid p { color: var(--muted); max-width: 52ch; }
+@media (max-width: 760px) { .why-grid { grid-template-columns: 1fr; } }
