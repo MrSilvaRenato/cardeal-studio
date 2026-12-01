@@ -1,0 +1,26 @@
+name: Deploy to DigitalOcean
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.DO_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H ${{ secrets.DO_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Upload site
+        run: |
+          rsync -avz --delete \
+            --include='*.html' --include='style.css' --include='hero.js' \
+            --include='sitemap.xml' --include='robots.txt' \
+            --exclude='*' \
+            ./ ${{ secrets.DO_USER }}@${{ secrets.DO_HOST }}:/var/www/cardealstudio/
