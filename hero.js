@@ -73,13 +73,26 @@
   else { tick(); }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { layout(); if (reduce) draw(); }, 120); });
 
-  /* Lead form: connect to a form backend (Formspree, Basin or your own endpoint) before launch. */
+  /* Lead form: sends to Formspree. Paste your form endpoint below (formspree.io/f/xxxxxxxx). */
+  var FORM_URL = "https://formspree.io/f/YOUR_FORM_ID";
   var form = document.getElementById("lead-form"), note = document.getElementById("form-note");
   form.addEventListener("submit", function (e) {
     e.preventDefault();
+    if (form.company.value) return; // honeypot: bots fill this hidden field
     if (!form.name.value.trim() || !/^\S+@\S+\.\S+$/.test(form.email.value.trim())) {
       note.textContent = "Add your name and a valid email so we can reply."; return;
     }
-    note.textContent = "Form is not connected yet. Connect a form backend before launch.";
+    if (FORM_URL.indexOf("YOUR_FORM_ID") > -1) {
+      note.textContent = "Form is not connected yet. Email info@cardealstudio.com.au instead."; return;
+    }
+    var btn = form.querySelector("button[type=submit]");
+    btn.disabled = true; note.textContent = "Sending...";
+    fetch(FORM_URL, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) })
+      .then(function (r) {
+        if (r.ok) { form.reset(); note.textContent = "Thanks. We will reply within 48 hours."; }
+        else { note.textContent = "Could not send. Email info@cardealstudio.com.au instead."; }
+      })
+      .catch(function () { note.textContent = "Could not send. Email info@cardealstudio.com.au instead."; })
+      .then(function () { btn.disabled = false; });
   });
 })();
