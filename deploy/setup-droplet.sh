@@ -23,7 +23,7 @@ mkdir -p $SITE && chown -R deploy:web $SITE && chmod -R g+rwX $SITE && chmod g+s
 curl -fsSL -o /tmp/pb-release.json https://api.github.com/repos/pocketbase/pocketbase/releases/latest
 VER=$(sed -n 's/.*"tag_name": *"v\{0,1\}\([^"]*\)".*/\1/p' /tmp/pb-release.json | head -n1)
 [ -n "$VER" ] || { echo "Could not find the latest PocketBase version"; exit 1; }
-echo "PocketBase $VER
+echo "PocketBase $VER"
 curl -fsSL -o /tmp/pb.zip "https://github.com/pocketbase/pocketbase/releases/download/v${VER}/pocketbase_${VER}_linux_amd64.zip"
 unzip -o /tmp/pb.zip -d $PB pocketbase && chmod +x $PB/pocketbase
 rm -rf $PB/pb_migrations $PB/pb_hooks; cp -r "$REPO/pb_migrations" "$REPO/pb_hooks" $PB/
