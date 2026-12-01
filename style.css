@@ -52,7 +52,7 @@ header.site { position: absolute; inset: 0 0 auto 0; z-index: 5; }
 .hero h1 { margin-bottom: 26px; max-width: 13ch; }
 .hero .lead { color: #B7C5E0; margin-bottom: 36px; }
 .cta-row { display: flex; flex-wrap: wrap; gap: 12px; }
-.mapbox { position: relative; height: 560px; }
+.mapbox { position: relative; height: 500px; }
 .mapbox canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 .proof { background: var(--ink); color: var(--white); padding-bottom: 80px; }
@@ -231,3 +231,21 @@ a.plain:hover { color: var(--cobalt); }
 .why-grid h3 a { text-decoration: none; }
 .why-grid h3 a:hover { color: var(--cobalt); }
 .page-hero::after { display: none; }
+
+/* interactive map controls */
+.mapcol { display: flex; flex-direction: column; gap: 14px; }
+.mapctl { background: #0F2547; border: 1px solid #25395F; border-radius: 14px; padding: 16px 18px; }
+.mapctl-hint { font-size: 0.92rem; color: #B7C5E0; margin-bottom: 12px; }
+.mapctl-row { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.mapctl-row label { display: grid; gap: 4px; font-size: 0.8rem; color: #9DB0D3; flex: 1 1 130px; }
+.mapctl-row select { padding: 10px 12px; border: 1.5px solid #34507F; border-radius: 10px; background: #0A1A33; color: #fff; font: inherit; font-size: 0.95rem; }
+.mapctl-row select:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.mapstat { margin-top: 14px; }
+.mapstat:empty { display: none; }
+.stat-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: #fff; font-size: 0.95rem; }
+.stat-top span { color: #B7C5E0; }
+.stat-clock { font-family: var(--display); font-size: 1.5rem; font-weight: 700; color: var(--amber); margin: 6px 0 8px; font-variant-numeric: tabular-nums; }
+.prog { height: 6px; background: #1B3260; border-radius: 99px; overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #5B8CFF, var(--amber)); border-radius: 99px; }
+.stat-note { margin-top: 10px; font-size: 0.85rem; color: #9DB0D3; }
+.stat-note a { color: #fff; font-weight: 600; }
