@@ -83,7 +83,7 @@
     Object.keys(C).forEach(function (k) { var q = proj(C[k][1], C[k][2]); P[k] = { x: q[0], y: q[1], d: C[k], k: k }; });
     routes = R.map(function (d, i) {
       var c = curve(P[d[0]], P[d[1]], d[2]);
-      c.t = (i * 0.137) % 1; c.v = (0.0007 + (i % 5) * 0.0002) * (260 / Math.max(120, c.len) + 0.6); c.ambient = i % 4 === 1;
+      c.t = (i * 0.137) % 1; c.v = (0.0007 + (i % 5) * 0.0002) * (260 / Math.max(120, c.len) + 0.6); c.ambient = true;
       return c;
     });
     ships.forEach(function (sh) { // keep in-flight loads aligned after a resize
@@ -190,20 +190,20 @@
     ctx.shadowBlur = 0;
     if (!sh.done) {
       var ring = 9 + Math.sin(now / 160) * 2;
-      ctx.beginPath(); ctx.arc(sh.b.x, sh.b.y, ring, 0, 6.283); ctx.strokeStyle = "rgba(255,181,71,0.7)"; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(sh.b.x, sh.b.y, ring, 0, 6.283); ctx.strokeStyle = "rgba(79,240,208,0.7)"; ctx.lineWidth = 1.5; ctx.stroke();
       for (var k = 9; k >= 0; k--) {
         var t = bez(sh, Math.max(0, p - k * 0.011));
         ctx.beginPath(); ctx.arc(t.x, t.y, k === 0 ? 5 : Math.max(0.8, 4 - k * 0.38), 0, 6.283);
-        ctx.fillStyle = "rgba(255,181,71," + (k === 0 ? 1 : 0.62 - k * 0.06) + ")";
-        if (k === 0) { ctx.shadowColor = "rgba(255,181,71,0.95)"; ctx.shadowBlur = 18; }
+        ctx.fillStyle = "rgba(79,240,208," + (k === 0 ? 1 : 0.62 - k * 0.06) + ")";
+        if (k === 0) { ctx.shadowColor = "rgba(79,240,208,0.95)"; ctx.shadowBlur = 18; }
         ctx.fill(); ctx.shadowBlur = 0;
       }
       var h = bez(sh, p), txt = clock(p * sh.hours);
       ctx.font = "600 11.5px Figtree, system-ui, sans-serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
       var w = ctx.measureText(txt).width + 16, bx = Math.min(Math.max(6, h.x + 12), W - w - 6), by = Math.min(Math.max(14, h.y - 22), H - 14);
-      ctx.fillStyle = "rgba(8,18,38,0.88)"; ctx.strokeStyle = "rgba(255,181,71,0.8)"; ctx.lineWidth = 1;
+      ctx.fillStyle = "rgba(8,18,38,0.88)"; ctx.strokeStyle = "rgba(79,240,208,0.8)"; ctx.lineWidth = 1;
       ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, by - 10, w, 20, 10); else ctx.rect(bx, by - 10, w, 20); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = "#FFE2B0"; ctx.fillText(txt, bx + 8, by + 0.5);
+      ctx.fillStyle = "#D6FFF6"; ctx.fillText(txt, bx + 8, by + 0.5);
       if (sh === latest) {
         var c = document.getElementById("sClock"), pr = document.getElementById("sProg");
         if (c && sh.last !== txt) { c.textContent = txt; sh.last = txt; }
@@ -215,10 +215,10 @@
         var tt = (a - j * 160) / 950;
         if (tt > 0 && tt < 1 && !reduce) {
           ctx.beginPath(); ctx.arc(sh.b.x, sh.b.y, 6 + tt * 38, 0, 6.283);
-          ctx.strokeStyle = "rgba(255,181,71," + (0.85 * (1 - tt)) + ")"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.strokeStyle = "rgba(79,240,208," + (0.85 * (1 - tt)) + ")"; ctx.lineWidth = 2; ctx.stroke();
         }
       }
-      ctx.beginPath(); ctx.arc(sh.b.x, sh.b.y, 7, 0, 6.283); ctx.fillStyle = "#FFB547"; ctx.fill();
+      ctx.beginPath(); ctx.arc(sh.b.x, sh.b.y, 7, 0, 6.283); ctx.fillStyle = "#4FF0D0"; ctx.fill();
     }
     ctx.restore();
     return true;
@@ -233,10 +233,10 @@
     });
     routes.forEach(function (r) {
       if (!r.ambient) return;
-      for (var k = 5; k >= 0; k--) {
+      for (var k = 4; k >= 0; k--) {
         var p = bez(r, Math.max(0, r.t - k * 0.01));
-        ctx.beginPath(); ctx.arc(p.x, p.y, k === 0 ? 2.6 : Math.max(0.7, 2.2 - k * 0.3), 0, 6.283);
-        ctx.fillStyle = k === 0 ? "rgba(255,181,71,0.75)" : "rgba(255,181,71," + (0.35 - k * 0.05) + ")"; ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, k === 0 ? 2.4 : Math.max(0.7, 2 - k * 0.3), 0, 6.283);
+        ctx.fillStyle = k === 0 ? "rgba(79,240,208,0.8)" : "rgba(79,240,208," + (0.3 - k * 0.055) + ")"; ctx.fill();
       }
     });
 
@@ -245,7 +245,7 @@
       var o = P[origin], tgt = hover && hover !== origin ? P[hover] : (mouse ? { x: mouse[0], y: mouse[1] } : null);
       if (tgt) {
         ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(tgt.x, tgt.y);
-        ctx.strokeStyle = "rgba(255,181,71,0.75)"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 5]); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = "rgba(79,240,208,0.75)"; ctx.lineWidth = 1.6; ctx.setLineDash([3, 5]); ctx.stroke(); ctx.setLineDash([]);
       }
       ctx.beginPath(); ctx.arc(o.x, o.y, 11 + Math.sin(now / 170) * 2.5, 0, 6.283); ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.8; ctx.stroke();
     }
