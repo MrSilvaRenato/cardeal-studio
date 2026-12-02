@@ -60,7 +60,7 @@ svg.chart{width:100%;height:190px;display:block}svg.chart rect{fill:var(--cobalt
 <div id="appView" hidden>
   <header class="top">
     <img src="../assets/cardeal-studio-logo-header.png" alt="Cardeal Studio">
-    <nav aria-label="Admin"><button data-tab="dash">Dashboard</button><button data-tab="posts">Blog posts</button><button data-tab="text">Page text</button></nav>
+    <nav aria-label="Admin"><button data-tab="dash">Dashboard</button><button data-tab="posts">Blog posts</button><button data-tab="text">Page text</button><button data-tab="enq">Enquiries</button></nav>
     <button class="btn" id="publishBtn" type="button">Publish site</button>
     <button class="btn ghost" id="logoutBtn" type="button">Log out</button>
   </header>
@@ -123,7 +123,7 @@ svg.chart{width:100%;height:190px;display:block}svg.chart rect{fill:var(--cobalt
   function go(tab) {
     sessionStorage.setItem("tab", tab);
     document.querySelectorAll("header.top nav button").forEach(function (b) { b.setAttribute("aria-current", b.getAttribute("data-tab") === tab ? "page" : "false"); });
-    ({ dash: dashboard, posts: posts, text: pageText })[tab]();
+    ({ dash: dashboard, posts: posts, text: pageText, enq: enquiries })[tab]();
   }
 
   /* ---------- dashboard ---------- */
@@ -238,6 +238,26 @@ svg.chart{width:100%;height:190px;display:block}svg.chart rect{fill:var(--cobalt
           if (r) return api("/api/collections/content/records/" + r.id, { method: "PATCH", body: { value: v } });
           return v ? api("/api/collections/content/records", { method: "POST", body: { key: k, value: v } }) : null;
         })).then(function () { toast("Saved. Press Publish site to update the page."); pageText(); }).catch(function (er) { toast(er.message, true); });
+      });
+    }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
+  }
+
+
+  /* ---------- enquiries ---------- */
+  function enquiries() {
+    var m = $("main");
+    api("/api/collections/enquiries/records?perPage=100&sort=-created").then(function (j) {
+      m.innerHTML = '<h1 style="font-size:22px;margin:0 0 14px">Enquiries</h1>' + (j.items.length ? "" : '<p class="empty">No enquiries yet. They also arrive by email.</p>') +
+        '<div class="form" id="elist"></div>';
+      $("elist").innerHTML = j.items.map(function (r) {
+        return '<div class="card"><div class="row"><b class="grow">' + esc(r.name) + '</b><span class="empty">' + esc((r.created || "").slice(0, 16).replace("T", " ")) + ' UTC</span></div>' +
+          '<p style="margin:4px 0"><a href="mailto:' + esc(r.email) + '">' + esc(r.email) + '</a> &middot; ' + esc(r.need) + (r.emailed ? "" : ' &middot; <span class="err">email not sent</span>') + '</p>' +
+          '<p style="white-space:pre-wrap;margin:8px 0">' + esc(r.message) + '</p><button class="btn bad" data-del="' + r.id + '" type="button">Delete</button></div>';
+      }).join("");
+      $("elist").addEventListener("click", function (e) {
+        var b = e.target.closest("[data-del]"); if (!b) return;
+        if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "Click again to delete"; return; }
+        api("/api/collections/enquiries/records/" + b.getAttribute("data-del"), { method: "DELETE" }).then(enquiries).catch(function (er) { toast(er.message, true); });
       });
     }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
   }

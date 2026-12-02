@@ -268,8 +268,7 @@
   else { requestAnimationFrame(tick); }
   var rt; window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(function () { layout(); if (reduce) draw(); }, 120); });
 
-  /* Lead form: sends to Formspree. Paste your form endpoint below (formspree.io/f/xxxxxxxx). */
-  var FORM_URL = "https://formspree.io/f/YOUR_FORM_ID";
+  /* Lead form: posts to our own server (/api/contact), which saves it and emails us. */
   var form = document.getElementById("lead-form"), note = document.getElementById("form-note");
   if (!form) return;
   form.addEventListener("submit", function (e) {
@@ -278,15 +277,14 @@
     if (!form.name.value.trim() || !/^\S+@\S+\.\S+$/.test(form.email.value.trim())) {
       note.textContent = "Add your name and a valid email so we can reply."; return;
     }
-    if (FORM_URL.indexOf("YOUR_FORM_ID") > -1) {
-      note.textContent = "Form is not connected yet. Email info@cardealstudio.com.au instead."; return;
-    }
     var b = form.querySelector("button[type=submit]");
     b.disabled = true; note.textContent = "Sending...";
-    fetch(FORM_URL, { method: "POST", headers: { "Accept": "application/json" }, body: new FormData(form) })
+    fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      name: form.name.value.trim(), email: form.email.value.trim(), need: form.need.value, message: form.message.value, company: form.company.value }) })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, error: j.error }; }); })
       .then(function (r) {
         if (r.ok) { form.reset(); note.textContent = "Thanks. We will reply within 48 hours."; }
-        else { note.textContent = "Could not send. Email info@cardealstudio.com.au instead."; }
+        else { note.textContent = r.error || "Could not send. Email info@cardealstudio.com.au instead."; }
       })
       .catch(function () { note.textContent = "Could not send. Email info@cardealstudio.com.au instead."; })
       .then(function () { b.disabled = false; });

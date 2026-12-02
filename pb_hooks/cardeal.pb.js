@@ -78,3 +78,48 @@ routerAdd("POST", "/api/publish", (e) => {
     return e.json(500, { ok: false, output: String(err) });
   }
 }, $apis.requireSuperuserAuth());
+
+// POST /api/contact: public. Saves the enquiry, then emails it through Resend.
+// Env: RESEND_API_KEY, CONTACT_TO (where you read enquiries), CONTACT_FROM (a sender on your verified domain).
+routerAdd("POST", "/api/contact", (e) => {
+  const body = e.requestInfo().body || {};
+  if (body.company) return e.json(200, { ok: true });            // honeypot: bots fill the hidden field
+
+  const clean = (v, n) => String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
+  const name = clean(body.name, 120), email = clean(body.email, 200), need = clean(body.need, 120);
+  const message = String(body.message || "").trim().slice(0, 5000);
+  if (!name || !/^\S+@\S+\.\S+$/.test(email)) return e.json(400, { ok: false, error: "Add your name and a valid email." });
+
+  const ua = e.request.header.get("User-Agent") || "";
+  const ip = e.request.header.get("X-Real-IP") || e.realIP();
+  const day = new Date().toISOString().slice(0, 10);
+  const vid = $security.sha256(ip + "|" + ua + "|" + day + "|" + ($os.getenv("TRACK_SALT") || "change-me")).slice(0, 16);
+
+  // Rate limit: five enquiries per visitor per hour.
+  const since = new Date(Date.now() - 3600e3).toISOString().replace("T", " ");
+  const c = arrayOf(new DynamicModel({ n: 0 }));
+  $app.db().newQuery("SELECT COUNT(*) AS n FROM enquiries WHERE vid = {:v} AND created >= {:s}").bind({ v: vid, s: since }).all(c);
+  if (c[0].n >= 5) return e.json(429, { ok: false, error: "Too many requests. Email info@cardealstudio.com.au instead." });
+
+  const rec = new Record($app.findCollectionByNameOrId("enquiries"));
+  rec.set("name", name); rec.set("email", email); rec.set("need", need); rec.set("message", message); rec.set("vid", vid);
+  $app.save(rec);
+
+  const key = $os.getenv("RESEND_API_KEY"), to = $os.getenv("CONTACT_TO");
+  if (key && to) {
+    try {
+      const res = $http.send({
+        url: "https://api.resend.com/emails", method: "POST", timeout: 15,
+        headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: $os.getenv("CONTACT_FROM") || "Cardeal Studio <noreply@cardealstudio.com.au>",
+          to: [to], reply_to: email,
+          subject: "New enquiry: " + (need || "website") + " (" + name + ")",
+          text: "Name: " + name + "\nEmail: " + email + "\nInterested in: " + need + "\n\n" + message,
+        }),
+      });
+      if (res.statusCode >= 200 && res.statusCode < 300) { rec.set("emailed", true); $app.save(rec); }
+    } catch (err) { /* the enquiry is already saved; it shows in the admin */ }
+  }
+  return e.json(200, { ok: true });
+});
