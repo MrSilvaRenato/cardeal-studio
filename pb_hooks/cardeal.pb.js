@@ -119,7 +119,8 @@ routerAdd("POST", "/api/contact", (e) => {
         }),
       });
       if (res.statusCode >= 200 && res.statusCode < 300) { rec.set("emailed", true); $app.save(rec); }
-    } catch (err) { /* the enquiry is already saved; it shows in the admin */ }
+      else { console.log("[contact] Resend refused the email: " + res.statusCode + " " + toString(res.body)); }
+    } catch (err) { console.log("[contact] email error: " + String(err)); } /* the enquiry is already saved; it shows in the admin */
   }
   return e.json(200, { ok: true });
 });

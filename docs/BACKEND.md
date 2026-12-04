@@ -22,5 +22,5 @@ Search Console data: add a scheduled script that pulls the Search Analytics API 
 ## Contact form (Resend)
 1. Resend: add the domain cardealstudio.com.au, add the DNS records it shows at GoDaddy, wait for "Verified", then create an API key.
 2. On the droplet: `sudo systemctl edit pocketbase` and add under `[Service]`:
-   `Environment=RESEND_API_KEY=re_xxx`, `Environment=CONTACT_TO=you@example.com`, `Environment=CONTACT_FROM=Cardeal Studio <noreply@cardealstudio.com.au>`
+   `Environment=RESEND_API_KEY=re_xxx`, `Environment=CONTACT_TO=you@example.com`, `Environment="CONTACT_FROM=Cardeal Studio <noreply@cardealstudio.com.au>"` (the quotes matter: systemd splits on spaces)
 3. `sudo systemctl restart pocketbase`. Enquiries are saved in PocketBase even if email fails, and show under Enquiries in the admin.
