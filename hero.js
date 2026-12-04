@@ -273,14 +273,14 @@
   if (!form) return;
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    if (form.company.value) return; // honeypot: bots fill this hidden field
+    if (form.hp_trap.value) return; // honeypot: bots fill this hidden field
     if (!form.name.value.trim() || !/^\S+@\S+\.\S+$/.test(form.email.value.trim())) {
       note.textContent = "Add your name and a valid email so we can reply."; return;
     }
     var b = form.querySelector("button[type=submit]");
     b.disabled = true; note.textContent = "Sending...";
     fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
-      name: form.name.value.trim(), email: form.email.value.trim(), need: form.need.value, message: form.message.value, company: form.company.value }) })
+      name: form.name.value.trim(), email: form.email.value.trim(), need: form.need.value, message: form.message.value, hp_trap: form.hp_trap.value }) })
       .then(function (r) { return r.json().then(function (j) { return { ok: r.ok && j.ok, error: j.error }; }); })
       .then(function (r) {
         if (r.ok) { form.reset(); note.textContent = "Thanks. We will reply within 48 hours."; }

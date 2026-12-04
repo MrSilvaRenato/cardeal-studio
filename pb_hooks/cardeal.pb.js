@@ -83,7 +83,7 @@ routerAdd("POST", "/api/publish", (e) => {
 // Env: RESEND_API_KEY, CONTACT_TO (where you read enquiries), CONTACT_FROM (a sender on your verified domain).
 routerAdd("POST", "/api/contact", (e) => {
   const body = e.requestInfo().body || {};
-  if (body.company) return e.json(200, { ok: true });            // honeypot: bots fill the hidden field
+  if (body.hp_trap) return e.json(200, { ok: true });            // honeypot: bots fill the hidden field
 
   const clean = (v, n) => String(v || "").replace(/[\r\n]+/g, " ").trim().slice(0, n);
   const name = clean(body.name, 120), email = clean(body.email, 200), need = clean(body.need, 120);
