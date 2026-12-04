@@ -124,3 +124,45 @@ routerAdd("POST", "/api/contact", (e) => {
   }
   return e.json(200, { ok: true });
 });
+
+// GET /api/security: superuser. Returns the latest summary written by tools/security_scan.py.
+routerAdd("GET", "/api/security", (e) => {
+  try {
+    return e.json(200, JSON.parse(toString($os.readFile("/var/lib/cardeal/security.json"))));
+  } catch (err) {
+    return e.json(200, { missing: true });
+  }
+}, $apis.requireSuperuserAuth());
+
+// Every 5 minutes: email an alert for repeated failed logins or an admin login from a new IP address.
+cronAdd("cardealSecurityAlerts", "*/5 * * * *", () => {
+  const dir = "/var/lib/cardeal/", key = $os.getenv("RESEND_API_KEY"), to = $os.getenv("CONTACT_TO");
+  if (!key || !to) return;
+  let s, state = {};
+  try { s = JSON.parse(toString($os.readFile(dir + "security.json"))); } catch (e) { return; }
+  try { state = JSON.parse(toString($os.readFile(dir + "alert_state.json"))); } catch (e) {}
+
+  const alerts = [];
+  if (s.failed_logins_15m >= 5 && Date.now() - (state.failedAt || 0) > 3600e3) {
+    alerts.push("There were " + s.failed_logins_15m + " failed admin login attempts in the last 15 minutes. The offending addresses are banned automatically after repeated attempts.");
+    state.failedAt = Date.now();
+  }
+  (s.login_history || []).forEach((l) => {
+    if (l.new_ip && !(state.seen || {})[l.t]) {
+      alerts.push("Admin login at " + l.t + " from a new address " + l.ip + " (" + l.ua + "). If that wasn't you, change your admin password now.");
+      state.seen = state.seen || {}; state.seen[l.t] = 1;
+    }
+  });
+  if (!alerts.length) return;
+  try {
+    $http.send({
+      url: "https://api.resend.com/emails", method: "POST", timeout: 15,
+      headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: $os.getenv("CONTACT_FROM") || "Cardeal Studio <noreply@cardealstudio.com.au>", to: [to],
+        subject: "Security alert: Cardeal Studio admin", text: alerts.join("\n\n") + "\n\nSee the Security tab in /admin/ for details.",
+      }),
+    });
+    $os.writeFile(dir + "alert_state.json", JSON.stringify(state), 0o644);
+  } catch (err) { console.log("[security] alert email failed: " + String(err)); }
+});

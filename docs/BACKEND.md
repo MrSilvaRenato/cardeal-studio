@@ -24,3 +24,6 @@ Search Console data: add a scheduled script that pulls the Search Analytics API 
 2. On the droplet: `sudo systemctl edit pocketbase` and add under `[Service]`:
    `Environment=RESEND_API_KEY=re_xxx`, `Environment=CONTACT_TO=you@example.com`, `Environment="CONTACT_FROM=Cardeal Studio <noreply@cardealstudio.com.au>"` (the quotes matter: systemd splits on spaces)
 3. `sudo systemctl restart pocketbase`. Enquiries are saved in PocketBase even if email fails, and show under Enquiries in the admin.
+
+## Security
+Run `bash deploy/harden.sh` on the droplet (safe to re-run; keep your SSH window open and test a second login). It sets up fail2ban, key-only SSH, automatic updates, Nginx rate limits and headers (with rollback), the log scanner and the alert job. The admin **Security** tab shows failed and successful admin logins, bot probing, bans and traffic spikes, and you get an email for repeated failed logins or a login from a new address. After changing `tools/security_scan.py` or the hooks, run harden.sh again. `bash deploy/rotate-deploy-key.sh` replaces the GitHub deploy key. Turn on DigitalOcean backups.
