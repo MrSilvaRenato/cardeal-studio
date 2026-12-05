@@ -27,3 +27,10 @@ Search Console data: add a scheduled script that pulls the Search Analytics API 
 
 ## Security
 Run `bash deploy/harden.sh` on the droplet (safe to re-run; keep your SSH window open and test a second login). It sets up fail2ban, key-only SSH, automatic updates, Nginx rate limits and headers (with rollback), the log scanner and the alert job. The admin **Security** tab shows failed and successful admin logins, bot probing, bans and traffic spikes, and you get an email for repeated failed logins or a login from a new address. After changing `tools/security_scan.py` or the hooks, run harden.sh again. `bash deploy/rotate-deploy-key.sh` replaces the GitHub deploy key. Turn on DigitalOcean backups.
+
+## Receiving info@ (Resend inbound, forwarded to Gmail)
+1. Resend > Domains > cardealstudio.com.au > enable Receiving; add the MX record it shows in GoDaddy (lowest priority number).
+2. Use an API key with full access (receiving + sending).
+3. systemd override: add `Environment="INBOUND_SECRET=<long random string>"`, then `systemctl daemon-reload && systemctl restart pocketbase`.
+4. Resend > Webhooks > Add: `https://www.cardealstudio.com.au/api/inbound?s=<INBOUND_SECRET>`, event `email.received`.
+Attachments are not forwarded; they stay in the Resend dashboard.

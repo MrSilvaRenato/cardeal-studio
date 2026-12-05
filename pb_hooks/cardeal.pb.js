@@ -125,6 +125,40 @@ routerAdd("POST", "/api/contact", (e) => {
   return e.json(200, { ok: true });
 });
 
+// POST /api/inbound?s=SECRET: Resend "email.received" webhook. Fetches the message from Resend and forwards it to CONTACT_TO.
+// Env: RESEND_API_KEY (needs receiving access), CONTACT_TO, CONTACT_FROM, INBOUND_SECRET. Attachments are not forwarded.
+routerAdd("POST", "/api/inbound", (e) => {
+  const secret = $os.getenv("INBOUND_SECRET"), key = $os.getenv("RESEND_API_KEY"), to = $os.getenv("CONTACT_TO");
+  if (!secret || e.request.url.query().get("s") !== secret) return e.json(401, { ok: false });
+  const ev = e.requestInfo().body || {};
+  const id = ev && ev.data && ev.data.email_id;
+  if (ev.type !== "email.received" || !id || !key || !to) return e.json(200, { ok: true });
+  try {
+    const seenFile = "/var/lib/cardeal/forwarded_ids.txt";
+    let seen = ""; try { seen = toString($os.readFile(seenFile)); } catch (_) {}
+    if (seen.indexOf(id) !== -1) return e.json(200, { ok: true });          // already forwarded (webhook retry)
+    const get = $http.send({ url: "https://api.resend.com/emails/receiving/" + encodeURIComponent(id), method: "GET", timeout: 15,
+      headers: { "Authorization": "Bearer " + key } });
+    if (get.statusCode < 200 || get.statusCode >= 300) { console.log("[inbound] fetch failed: " + get.statusCode + " " + toString(get.body)); return e.json(502, { ok: false }); }
+    const m = get.json;
+    const from = String(m.from || (ev.data && ev.data.from) || "");
+    const replyTo = (from.match(/<([^>]+)>/) || [null, from])[1];
+    const head = "Forwarded from info@cardealstudio.com.au. Original sender: " + from;
+    const send = $http.send({ url: "https://api.resend.com/emails", method: "POST", timeout: 15,
+      headers: { "Authorization": "Bearer " + key, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: $os.getenv("CONTACT_FROM") || "Cardeal Studio <noreply@cardealstudio.com.au>",
+        to: [to], reply_to: replyTo || undefined,
+        subject: String((ev.data && ev.data.subject) || m.subject || "(no subject)"),
+        text: head + "\n\n" + String(m.text || ""),
+        html: m.html ? "<p><small>" + head.replace(/</g, "&lt;") + "</small></p>" + m.html : undefined,
+      }) });
+    if (send.statusCode >= 200 && send.statusCode < 300) { $os.writeFile(seenFile, seen + id + "\n", 0o600); return e.json(200, { ok: true }); }
+    console.log("[inbound] forward refused: " + send.statusCode + " " + toString(send.body));
+    return e.json(502, { ok: false });
+  } catch (err) { console.log("[inbound] error: " + String(err)); return e.json(500, { ok: false }); }
+});
+
 // GET /api/security: superuser. Returns the latest summary written by tools/security_scan.py.
 routerAdd("GET", "/api/security", (e) => {
   try {
