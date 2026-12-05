@@ -181,7 +181,7 @@ footer { background: #07122A; color: #9DB0D3; padding: 52px 0; font-size: 0.94re
 .foot nav { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; }
 
 @media (max-width: 980px) {
-  .hero-grid, .product, .product.flip, .founder-grid, .faq-wrap, .contact-grid, .minis { grid-template-columns: 1fr; }
+  .hero-grid, .product, .product.flip, .founder-grid, .faq-wrap, .contact-grid, .minis { grid-template-columns: minmax(0, 1fr); }
   .product.flip .copy { order: 0; }
   .mapbox { height: 340px; }
   .hero { padding-top: 120px; }
@@ -249,3 +249,7 @@ a.plain:hover { color: var(--cobalt); }
 .prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #5B8CFF, var(--signal)); border-radius: 99px; }
 .stat-note { margin-top: 10px; font-size: 0.85rem; color: #9DB0D3; }
 .stat-note a { color: #fff; font-weight: 600; }
+
+.product > *, .hero-grid > *, .contact-grid > * { min-width: 0; }
+.win-body { overflow-x: auto; }
+@media (max-width: 560px) { .tbl td, .tbl th { padding: 8px 4px; font-size: 0.72rem; } .win-body { padding: 10px; } }
