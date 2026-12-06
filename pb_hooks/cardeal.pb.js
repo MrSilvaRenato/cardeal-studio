@@ -188,6 +188,9 @@ cronAdd("cardealSecurityAlerts", "*/5 * * * *", () => {
     }
   });
   if (!alerts.length) return;
+  // Save state FIRST. If it can't be saved, send nothing (otherwise the same alert repeats every 5 minutes).
+  try { $os.writeFile(dir + "alert_state.json", JSON.stringify(state), 0o664); }
+  catch (err) { console.log("[security] cannot save alert state, skipping email: " + String(err)); return; }
   try {
     $http.send({
       url: "https://api.resend.com/emails", method: "POST", timeout: 15,
@@ -197,6 +200,5 @@ cronAdd("cardealSecurityAlerts", "*/5 * * * *", () => {
         subject: "Security alert: Cardeal Studio admin", text: alerts.join("\n\n") + "\n\nSee the Security tab in /admin/ for details.",
       }),
     });
-    $os.writeFile(dir + "alert_state.json", JSON.stringify(state), 0o644);
   } catch (err) { console.log("[security] alert email failed: " + String(err)); }
 });

@@ -105,7 +105,7 @@ fi
 say "5. Security scanner (feeds the Security tab) and alert job"
 install -d -m 755 /usr/local/lib/cardeal
 install -m 755 -o root -g root "$REPO/tools/security_scan.py" /usr/local/lib/cardeal/security_scan.py
-install -d -m 775 -o root -g pocketbase /var/lib/cardeal
+install -d -m 775 -o root -g web /var/lib/cardeal
 echo '*/5 * * * * root /usr/bin/python3 /usr/local/lib/cardeal/security_scan.py' > /etc/cron.d/cardeal-security
 cp "$REPO/pb_hooks/cardeal.pb.js" /opt/pocketbase/pb_hooks/ && chown pocketbase:pocketbase /opt/pocketbase/pb_hooks/cardeal.pb.js
 systemctl restart pocketbase
