@@ -24,7 +24,10 @@ def main():
         print("Could not reach PocketBase:", e); sys.exit(1)
 
     db_posts = []
+    today = __import__("datetime").datetime.now(__import__("datetime").timezone(__import__("datetime").timedelta(hours=10))).strftime("%Y-%m-%d")
     for p in posts:
+        if (p.get("date") or "")[:10] > today:      # scheduled: goes live on its date
+            print("scheduled for", (p.get("date") or "")[:10], "-", p.get("slug")); continue
         slug = p["slug"]
         if not re.fullmatch(r"[a-z0-9-]+", slug):
             print("skip bad slug", slug); continue

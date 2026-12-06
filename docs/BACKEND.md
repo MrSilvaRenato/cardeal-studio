@@ -34,3 +34,7 @@ Run `bash deploy/harden.sh` on the droplet (safe to re-run; keep your SSH window
 3. systemd override: add `Environment="INBOUND_SECRET=<long random string>"`, then `systemctl daemon-reload && systemctl restart pocketbase`.
 4. Resend > Webhooks > Add: `https://www.cardealstudio.com.au/api/inbound?s=<INBOUND_SECRET>`, event `email.received`.
 Attachments are not forwarded; they stay in the Resend dashboard.
+
+## Scheduled posts
+Tick Published and set a future Date: the post stays hidden until that date (Brisbane time). A daily job rebuilds the site:
+`echo '15 0 * * * root cd /var/www/cardealstudio && python3 tools/sync_cms.py >/dev/null 2>&1' > /etc/cron.d/cardeal-sync`
