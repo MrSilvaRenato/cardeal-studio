@@ -78,6 +78,20 @@
     return '<svg class="chart" viewBox="0 0 ' + W + " " + (H + 20) + '" preserveAspectRatio="none" role="img" aria-label="Views per day">' + bars +
       '<text x="0" y="' + (H + 16) + '">' + pts[0][0] + '</text><text x="' + W + '" y="' + (H + 16) + '" text-anchor="end">' + pts[pts.length - 1][0] + "</text></svg>";
   }
+  function browser(ua) {
+    ua = ua || "";
+    var b = /Edg\//.test(ua) ? "Edge" : /OPR\/|Opera/.test(ua) ? "Opera" : /SamsungBrowser/.test(ua) ? "Samsung" : /Firefox/.test(ua) ? "Firefox" : /Chrome|CriOS/.test(ua) ? "Chrome" : /Safari/.test(ua) ? "Safari" : "Other";
+    var o = /Windows/.test(ua) ? "Windows" : /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+    return b + (o ? " on " + o : "");
+  }
+  function visitorsTable(rows) {
+    if (!rows || !rows.length) return '<p class="empty">No visitor addresses yet. They appear as new visits arrive.</p>';
+    return '<div class="scroll"><table class="vt"><thead><tr><th>Last seen</th><th>IP address</th><th>Where</th><th>Device</th><th>Pages</th><th>From</th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        return "<tr><td>" + esc(when(r.last)) + "</td><td><code>" + esc(r.ip) + "</code></td><td>" + esc((r.region || "") + (r.country ? (r.region ? ", " : "") + country(r.country) : "")) +
+          "</td><td>" + esc(browser(r.ua)) + (r.device ? " (" + esc(r.device) + ")" : "") + "</td><td>" + num(r.n) + "</td><td>" + esc(r.referrer || r.source || "Direct") + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
+  }
   function dashboard(days) {
     days = days || +sessionStorage.getItem("days") || 30; sessionStorage.setItem("days", days);
     var m = $("main"); m.innerHTML = '<p class="empty">Loading...</p>';
@@ -90,6 +104,8 @@
         '<div class="tile"><b>' + (s.visitors ? (s.views / s.visitors).toFixed(1) : "0") + '</b><span>Pages per visitor</span></div>' +
         '<div class="tile live"><b>' + num(s.live) + '</b><span>Views in the last 30 minutes</span></div></div>' +
         '<div class="card"><h2>Views per day</h2>' + chart(s.daily, Math.min(days, 90)) + "</div>" +
+        '<div class="card"><h2>Recent visitors</h2><p class="empty" style="margin:0 0 10px">Your own visits are left out (' + num(s.mine || 0) + ' in this period): any address that logged into the admin is treated as you, and so is a browser you mark below. Known bots are never counted. IP addresses are deleted after 30 days.</p>' + visitorsTable(s.recent) +
+        '<p style="margin:12px 0 0"><button type="button" id="meBtn" class="btn ghost"></button></p></div>' +
         '<div class="grid"><div class="card"><h2>Top pages</h2>' + list(s.pages, function (r) { return r.k; }) + "</div>" +
         '<div class="card"><h2>Where visitors are (state or region)</h2>' + list(s.regions, function (r) { return r.k + (r.c ? ", " + country(r.c) : ""); }, "No regions yet. They appear once the Nginx GeoIP setup is on.") + "</div>" +
         '<div class="card"><h2>Countries</h2>' + list(s.countries, function (r) { return country(r.k); }) + "</div>" +
@@ -97,6 +113,10 @@
         '<div class="card"><h2>Campaign sources (utm_source)</h2>' + list(s.sources, function (r) { return r.k; }, "None yet.") + "</div>" +
         '<div class="card"><h2>Devices</h2>' + list(s.devices, function (r) { return r.k; }) + "</div></div>";
       $("period").addEventListener("change", function () { dashboard(+this.value); });
+      var mb = $("meBtn"), isMe = function () { try { return localStorage.getItem("cs_me") === "1"; } catch (e) { return false; } };
+      var paint = function () { mb.textContent = isMe() ? "This browser is excluded. Count it again" : "Don't count visits from this browser"; };
+      paint();
+      mb.addEventListener("click", function () { try { if (isMe()) localStorage.removeItem("cs_me"); else localStorage.setItem("cs_me", "1"); } catch (e) {} paint(); });
     }).catch(function (e) { m.innerHTML = '<p class="err">' + esc(e.message) + "</p>"; });
   }
 

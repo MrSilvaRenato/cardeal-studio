@@ -204,22 +204,22 @@ def build_service(s):
 # ---------------------------------------------------------------- blog
 POSTS = [
  dict(file="blog-tms-vs-wms-small-carrier.html", title="TMS vs WMS: Which Should a Small Carrier Buy First? | Cardeal Studio",
-  h1="TMS or WMS first? How I'd decide as a small carrier", desc="A TMS runs freight on the move and a WMS runs freight in storage. How a small carrier can work out which one to buy first, and what to ask vendors.",
+  h1="TMS or WMS first? How a small carrier should decide", desc="A TMS runs freight on the move and a WMS runs freight in storage. How a small carrier can work out which one to buy first, and what to ask vendors.",
   date="2026-12-02", read="4 min",
-  body='''<p>If you run a small carrier and start shopping for software, two acronyms show up straight away: TMS and WMS. Vendors love to sell you both at once. I think that is usually a mistake, so here is how I would think about it.</p>
+  body='''<p>If you run a small carrier and start shopping for software, two acronyms show up straight away: TMS and WMS. Vendors love to sell both at once, which is usually a mistake. Here is how to think about it.</p>
 <p>A TMS (transport management system) looks after freight while it moves: jobs, drivers, vehicles, proof of delivery, rates and invoices. A WMS (warehouse management system) looks after freight while it sits still: receiving, locations, picking, pallet labels and storage billing.</p>
 <h2>Start with the pain you have this week</h2>
 <p>Ask which of the two is eating your hours right now. If you mostly pick up and deliver and rarely hold stock, you want a TMS. A WMS would only add screens for your team to fill in.</p>
 <p>If you store pallets for customers and deliver them on request, you will end up needing both, and they have to talk to each other. Otherwise somebody is retyping orders at 6am. And if you run linehaul between cities, look for a TMS that can book by the pallet and by the whole truck, with lanes and trip costs, so you can see which runs actually make money.</p>
-<h2>What I would ask a vendor</h2>
-<ul class="ticks"><li>How many steps does it take to create a job? Fewer is better, for your staff and for customers who book themselves.</li><li>Can customers book and track in a portal, and see only their own rates?</li><li>Does it invoice, and does it sync with your accounting software?</li><li>Can I import my current data, preview it and undo a bad import?</li><li>When something breaks or I need a change, who do I talk to, and how long does it take?</li></ul>
+<h2>What to ask a vendor</h2>
+<ul class="ticks"><li>How many steps does it take to create a job? Fewer is better, for your staff and for customers who book themselves.</li><li>Can customers book and track in a portal, and see only their own rates?</li><li>Does it invoice, and does it sync with your accounting software?</li><li>Can current data be imported, previewed and undone if the import goes wrong?</li><li>When something breaks or a change is needed, who is the contact, and how long does it take?</li></ul>
 <p>That last question matters more than any feature list. Small carriers do things their own way, and a system that bends to your rules beats one that makes your team work around it.</p>
 <h2>Full disclosure</h2>
-<p>I am building one of these: <a href="carrier-tms-wms-software.html">Cardeal Core</a>, a TMS and WMS in one configurable system, so I am not neutral. If you want something specific that nobody sells, we also do <a href="custom-logistics-software-brisbane.html">custom logistics software</a>. But the checklist above works whoever you buy from.</p>'''),
+<p>Cardeal Studio builds one of these: <a href="carrier-tms-wms-software.html">Cardeal Core</a>, a TMS and WMS in one configurable system, so this view is not neutral. For something specific that nobody sells, we also do <a href="custom-logistics-software-brisbane.html">custom logistics software</a>. But the checklist above works whoever you buy from.</p>'''),
  dict(file="blog-freight-company-website-checklist.html", title="What to Put on a Freight Company Website | Cardeal Studio",
-  h1="What I'd put on a freight company website", desc="A practical list for carrier and courier websites: services, fleet, compliance, quote forms and the mistakes that cost you enquiries.",
+  h1="What to put on a freight company website", desc="A practical list for carrier and courier websites: services, fleet, compliance, quote forms and the mistakes that cost you enquiries.",
   date="2026-12-02", read="4 min",
-  body='''<p>Most freight websites I look at make the same few mistakes, and none of them are about design. They are about not answering the questions a buyer has in the first ten seconds. Here is what I would put on yours.</p>
+  body='''<p>Most freight websites make the same few mistakes, and none of them are about design. They fail to answer the questions a buyer has in the first ten seconds. Here is what belongs on yours.</p>
 <h2>What you move, and where</h2>
 <p>List your services and the regions you cover, and give each main service its own page. It helps visitors find what they need, and it helps Google understand what you actually do.</p>
 <h2>Your fleet and what it can do</h2>
@@ -230,13 +230,13 @@ POSTS = [
 <p>Ask for pickup, delivery, pallet count and timing, and not much else. Every extra field loses you a few enquiries.</p>
 <h2>Small things that matter</h2>
 <ul class="ticks"><li>A phone number people can tap on mobile, on every page.</li><li>Real photos of your trucks, depot and team. Stock photos make every carrier look the same.</li><li>Pages that load fast on a phone, because that is where most visitors arrive.</li></ul>
-<h2>What I would stop doing</h2>
+<h2>What to stop doing</h2>
 <p>Rates or capabilities that only exist in a PDF. One page that tries to cover everything. No clear next step. Old information that makes the business look closed.</p>
 <p>If you want a site built around this, have a look at <a href="web-design-transport-companies-brisbane.html">web design for transport companies</a>, and pair it with a complete <a href="local-seo-freight-companies.html">Google Business Profile and local SEO</a>.</p>'''),
  dict(file="blog-google-business-profile-carriers.html", title="Google Business Profile for Carriers: Setup Checklist | Cardeal Studio",
   h1="Setting up a Google Business Profile for a carrier", desc="A step-by-step Google Business Profile checklist for freight and courier businesses that work across an area and do not have a shopfront.",
   date="2026-12-02", read="4 min",
-  body='''<p>Search for something like "freight company Brisbane" and Google usually shows a map with a few businesses before any website. A complete Google Business Profile is how you get onto that map, and it is free. This is the order I would do it in.</p>
+  body='''<p>Search for something like "freight company Brisbane" and Google usually shows a map with a few businesses before any website. A complete Google Business Profile is how you get onto that map, and it is free. This is the order to do it in.</p>
 <h2>Claim it and get verified</h2>
 <p>Search for your business, claim it or create it, and finish verification. Google may ask for a short video of your depot or vehicles. Give it a few days.</p>
 <h2>Set it up as a service-area business</h2>
@@ -260,7 +260,7 @@ def build_post(p):
     html = head(p["title"], p["desc"], p["file"], extra, og_type="article") + header()
     d = datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")
     html += f'<main>\n<section class="hero page-hero post-hero"><div class="wrap">\n<p class="byline">{d} &middot; {p["read"]} read</p>\n<h1>{p["h1"]}</h1>\n</div></section>\n'
-    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>About the author</strong><p>I run Cardeal Studio in Brisbane. Logistics software is our core, and I build websites and custom tools for other small businesses too. Questions about this post? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
+    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>About Cardeal Studio</strong><p>Cardeal Studio is a Brisbane software studio. Logistics software is our core, and we also build websites and custom tools for other small businesses. Questions about this article? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
     html += '<section class="section more"><div class="wrap"><p><a href="blog.html">&larr; All posts</a></p></div></section>\n' + footer()
     open(p["file"], "w", encoding="utf-8").write(html)
 
@@ -268,10 +268,10 @@ def build_blog_index():
     posts = sorted(POSTS, key=lambda p: p["date"], reverse=True)
     items = "\n".join(f'<article class="entry"><p class="byline">{datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")} &middot; {p["read"]} read</p><h2><a href="{p["file"]}">{p["h1"]}</a></h2><p>{p["desc"]}</p></article>' for p in posts)
     extra = breadcrumb([("Home", "index.html"), ("Blog", "blog.html")])
-    html = head("Blog | Cardeal Studio", "Notes on building logistics software and websites, from a Brisbane studio that also runs freight operations.", "blog.html", extra) + header()
-    html += hero("The Cardeal Studio blog", "Notes on building logistics software and websites, written by someone who still runs freight operations.", ctas=False)
+    html = head("Blog | Cardeal Studio", "Practical notes on logistics software, websites and getting found online, from a Brisbane studio that works in freight operations every day.", "blog.html", extra) + header()
+    html += hero("Insights", "Practical notes on logistics software, websites and getting found online, from a Brisbane studio that works in freight operations every day.", ctas=False)
     html += f'<section class="section"><div class="wrap"><div class="entries">{items}</div></div></section>\n'
-    html += cta("Got a question or something to build?", "Send a few details and I will reply within 48 hours.") + footer()
+    html += cta("Got a question or something to build?", "Send a few details and we will reply within 48 hours.") + footer()
     open("blog.html", "w", encoding="utf-8").write(html)
 
 
@@ -282,7 +282,7 @@ def build_privacy():
     html += hero("Privacy policy", "Short and plain: what we collect, why, and who to ask.", ctas=False)
     html += """<section class="section"><div class="wrap"><article class="post">
 <h2>Website statistics</h2>
-<p>We count visits to this website with our own system, not Google Analytics. We record the page visited, the site that referred you, your approximate region (state or country), and whether you used a phone, tablet or computer. We do not use cookies and we do not store your IP address in our statistics. The IP address is used for a moment to work out your region and to create a visitor code that changes every day, so a person cannot be followed from one day to the next. Separately, our web server keeps standard security logs that include IP addresses for up to 14 days, so we can detect and block attacks. They are not used for analytics or marketing. If your browser sends a Do Not Track signal, we do not count the visit.</p>
+<p>We count visits to this website with our own system, not Google Analytics. We record the page visited, the site that referred you, your approximate region (state or country), and whether you used a phone, tablet or computer. We do not use cookies. To tell real visitors from bots and to spot misuse, we keep your IP address and browser type next to each visit for up to 30 days, then delete them. The IP address is also used to work out your approximate region and to create a visitor code that changes every day. Only the site owner can see this data, we do not sell or share it, and we leave our own visits out of the numbers. Separately, our web server keeps standard security logs that include IP addresses for up to 14 days, so we can detect and block attacks. They are not used for analytics or marketing. If your browser sends a Do Not Track signal, we do not count the visit.</p>
 <h2>Contact form</h2>
 <p>When you send the contact form we receive your name, email and message, and any details you add. We use them only to reply to you and to prepare a quote. The form is processed by Formspree, which passes the message to us. We do not sell or share your details.</p>\n<h2>Location data</h2>\n<p>Approximate regions come from the IP geolocation database by <a href=\"https://db-ip.com\" rel=\"noopener\">DB-IP.com</a>.</p>
 <h2>Google Search Console</h2>

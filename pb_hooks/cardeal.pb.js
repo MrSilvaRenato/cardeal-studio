@@ -1,6 +1,6 @@
 /// <reference path="../pb_data/types.d.ts" />
 // Cardeal Studio hooks (PocketBase v0.23+):
-//   POST /api/track    public. Stores one page view. The raw IP is never saved.
+//   POST /api/track    public. Stores one page view with the visitor's IP (cleared after 30 days). Visits from IPs that logged into the admin are flagged me.
 //   GET  /api/stats    superuser. Aggregated numbers for the admin dashboard.
 //   POST /api/publish  superuser. Rebuilds the static pages from posts and page text.
 // Nginx supplies X-Real-IP, X-Geo-Country and X-Geo-Region (see deploy/nginx.conf).
@@ -27,7 +27,17 @@ routerAdd("POST", "/api/track", (e) => {
   const day = new Date().toISOString().slice(0, 10);
   const vid = $security.sha256(ip + "|" + ua + "|" + day + "|" + ($os.getenv("TRACK_SALT") || "change-me")).slice(0, 16);
 
+  // Flag visits from addresses that recently logged into the admin (that is you).
+  let me = false;
+  try {
+    const sec = JSON.parse(toString($os.readFile("/var/lib/cardeal/security.json")));
+    me = (sec.login_history || []).some((l) => l.ip === ip);
+  } catch (_) {}
+
   const rec = new Record($app.findCollectionByNameOrId("visits"));
+  rec.set("ip", clip(ip, 64));
+  rec.set("ua", clip(ua, 200));
+  rec.set("me", me);
   rec.set("path", path);
   rec.set("referrer", ref);
   rec.set("source", clip(body.s, 80));
@@ -49,21 +59,23 @@ routerAdd("GET", "/api/stats", (e) => {
     return JSON.parse(JSON.stringify(out));
   };
   const top = (col, limit) => all(
-    "SELECT " + col + " AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND " + col + " != '' GROUP BY " + col + " ORDER BY n DESC LIMIT " + limit,
+    "SELECT " + col + " AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND " + col + " != '' GROUP BY " + col + " ORDER BY n DESC LIMIT " + limit,
     { k: "", n: 0 });
 
-  const t = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since}", { views: 0, visitors: 0 })[0];
-  const l = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:live}", { n: 0 }, { live: live })[0];
+  const t = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0", { views: 0, visitors: 0 })[0];
+  const l = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:live} AND COALESCE(me,0) = 0", { n: 0 }, { live: live })[0];
+  const mine = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 1", { n: 0 })[0];
   return e.json(200, {
     days: days,
-    views: t.views, visitors: t.visitors, live: l.n,
-    daily: all("SELECT substr(created,1,10) AS d, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} GROUP BY d ORDER BY d", { d: "", views: 0, visitors: 0 }),
+    views: t.views, visitors: t.visitors, live: l.n, mine: mine.n,
+    daily: all("SELECT substr(created,1,10) AS d, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 GROUP BY d ORDER BY d", { d: "", views: 0, visitors: 0 }),
     pages: top("path", 15),
     referrers: top("referrer", 10),
     sources: top("source", 10),
     devices: top("device", 5),
     countries: top("country", 10),
-    regions: all("SELECT country AS c, region AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND region != '' GROUP BY country, region ORDER BY n DESC LIMIT 20", { c: "", k: "", n: 0 }),
+    recent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 60", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
+    regions: all("SELECT country AS c, region AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND region != '' GROUP BY country, region ORDER BY n DESC LIMIT 20", { c: "", k: "", n: 0 }),
   });
 }, $apis.requireSuperuserAuth());
 
@@ -201,4 +213,11 @@ cronAdd("cardealSecurityAlerts", "*/5 * * * *", () => {
       }),
     });
   } catch (err) { console.log("[security] alert email failed: " + String(err)); }
+});
+
+// Clear visitor IPs and browser strings after 30 days. Counts and regions are kept.
+cronAdd("cardealClearVisitorIps", "30 2 * * *", () => {
+  const cut = new Date(Date.now() - 30 * 864e5).toISOString().replace("T", " ");
+  try { $app.db().newQuery("UPDATE visits SET ip = '', ua = '' WHERE created < {:c} AND (ip != '' OR ua != '')").bind({ c: cut }).execute(); }
+  catch (err) { console.log("[visits] ip cleanup failed: " + String(err)); }
 });
