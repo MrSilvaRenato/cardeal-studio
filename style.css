@@ -253,3 +253,16 @@ a.plain:hover { color: var(--cobalt); }
 .product > *, .hero-grid > *, .contact-grid > * { min-width: 0; }
 .win-body { overflow-x: auto; }
 @media (max-width: 560px) { .tbl td, .tbl th { padding: 8px 4px; font-size: 0.72rem; } .win-body { padding: 10px; } }
+.byline { color: var(--muted); font-size: 0.95rem; margin: 0 0 8px; }
+.post-hero h1 { max-width: 22ch; }
+.entries { max-width: 72ch; }
+.entry { padding: 28px 0; border-top: 1px solid var(--line); }
+.entry:first-child { border-top: 0; padding-top: 0; }
+.entry h2 { font-size: 1.6rem; margin: 0 0 8px; line-height: 1.25; }
+.entry h2 a { color: var(--ink); text-decoration: none; }
+.entry h2 a:hover { color: var(--cobalt); }
+.entry p { margin: 0 0 6px; }
+.author { margin-top: 44px; padding: 20px 22px; background: var(--ice); border-radius: 14px; }
+.author p { margin: 6px 0 0; }
+.more { padding-top: 0; }
+.post-hero .byline { color: #9FB0CC; }

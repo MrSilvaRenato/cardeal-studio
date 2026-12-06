@@ -59,7 +59,7 @@ def head(title, desc, file, extra="", og_type="website"):
 <meta name="theme-color" content="#0A1A33">
 {FAVICONS}
 {FONTS}
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=20261206">
 {extra}
 <script src="track.js" defer></script>
 </head>
@@ -75,7 +75,7 @@ def header():
 
 def footer():
     return f'''<footer><div class="wrap foot">
-<div><a class="brand" href="index.html" aria-label="Cardeal Studio home">{LOGO}</a><p>Web and software studio for freight businesses. Brisbane, QLD.</p><p>ABN 78 624 472 980</p></div>
+<div><a class="brand" href="index.html" aria-label="Cardeal Studio home">{LOGO}</a><p>Logistics software, websites and custom builds. Brisbane, QLD.</p><p>ABN 78 624 472 980</p></div>
 {FOOTER_NAV}
 </div></footer>
 </body>
@@ -203,61 +203,53 @@ def build_service(s):
 
 # ---------------------------------------------------------------- blog
 POSTS = [
- dict(file="blog-tms-vs-wms-small-carrier.html", title="TMS vs WMS: What a Small Carrier Needs | Cardeal Studio",
-  h1="TMS vs WMS: what a small carrier actually needs", desc="A TMS manages freight on the move and a WMS manages freight in storage. Here is how a small carrier decides which to buy first, and what to ask vendors.",
+ dict(file="blog-tms-vs-wms-small-carrier.html", title="TMS vs WMS: Which Should a Small Carrier Buy First? | Cardeal Studio",
+  h1="TMS or WMS first? How I'd decide as a small carrier", desc="A TMS runs freight on the move and a WMS runs freight in storage. How a small carrier can work out which one to buy first, and what to ask vendors.",
   date="2026-12-02", read="4 min",
-  body='''<p>A transport management system (TMS) handles freight while it moves. A warehouse management system (WMS) handles freight while it sits. Many small carriers need one of them first, and buying both on day one can slow the whole business down.</p>
-<h2>What a TMS does</h2>
-<p>A TMS runs the road side of the day: creating jobs, assigning drivers and vehicles, capturing proof of delivery, applying rates and sending invoices. If most of your freight goes from pickup to delivery without being stored, this is the system that saves you the most time.</p>
-<h2>What a WMS does</h2>
-<p>A WMS controls stock inside a building: receiving goods against orders, putting pallets into locations, picking and packing, printing pallet labels and billing for storage. It matters when customers leave freight with you for days or weeks.</p>
-<h2>Which one should come first?</h2>
-<ul class="ticks"><li>You move freight but rarely store it: start with a TMS.</li><li>You store pallets for customers and deliver them on request: you need both, with the WMS feeding the orders the TMS delivers.</li><li>You run linehaul between cities: look for a TMS that handles bookings by the pallet and by the whole truck, with lanes and trip costs.</li></ul>
-<h2>Questions to ask before you buy</h2>
-<ul class="ticks"><li>How many steps does it take to create a job? Fewer is better for your team and for customers who book themselves.</li><li>Can customers book and track freight in a portal, and see only their own rates?</li><li>Does it invoice, and does it sync with your accounting software?</li><li>Can you import your current data, preview it and undo a bad import?</li><li>Who do you speak to when something breaks, and how quickly do they change things?</li></ul>
-<p>The last question matters most for a small carrier. A system that adapts to your rules beats one that forces your team to work around it. That is the idea behind <a href="carrier-tms-wms-software.html">Cardeal Core</a>, which combines TMS and WMS in one configurable system, and it is why we also build <a href="custom-logistics-software-brisbane.html">custom logistics software</a> when a carrier needs something specific.</p>'''),
- dict(file="blog-freight-company-website-checklist.html", title="Freight Company Website Checklist | Cardeal Studio",
-  h1="What to put on a freight company website so buyers request a quote", desc="A practical checklist for carrier and courier websites: services, fleet, compliance, quote forms and the common mistakes that cost you enquiries.",
+  body='''<p>If you run a small carrier and start shopping for software, two acronyms show up straight away: TMS and WMS. Vendors love to sell you both at once. I think that is usually a mistake, so here is how I would think about it.</p>
+<p>A TMS (transport management system) looks after freight while it moves: jobs, drivers, vehicles, proof of delivery, rates and invoices. A WMS (warehouse management system) looks after freight while it sits still: receiving, locations, picking, pallet labels and storage billing.</p>
+<h2>Start with the pain you have this week</h2>
+<p>Ask which of the two is eating your hours right now. If you mostly pick up and deliver and rarely hold stock, you want a TMS. A WMS would only add screens for your team to fill in.</p>
+<p>If you store pallets for customers and deliver them on request, you will end up needing both, and they have to talk to each other. Otherwise somebody is retyping orders at 6am. And if you run linehaul between cities, look for a TMS that can book by the pallet and by the whole truck, with lanes and trip costs, so you can see which runs actually make money.</p>
+<h2>What I would ask a vendor</h2>
+<ul class="ticks"><li>How many steps does it take to create a job? Fewer is better, for your staff and for customers who book themselves.</li><li>Can customers book and track in a portal, and see only their own rates?</li><li>Does it invoice, and does it sync with your accounting software?</li><li>Can I import my current data, preview it and undo a bad import?</li><li>When something breaks or I need a change, who do I talk to, and how long does it take?</li></ul>
+<p>That last question matters more than any feature list. Small carriers do things their own way, and a system that bends to your rules beats one that makes your team work around it.</p>
+<h2>Full disclosure</h2>
+<p>I am building one of these: <a href="carrier-tms-wms-software.html">Cardeal Core</a>, a TMS and WMS in one configurable system, so I am not neutral. If you want something specific that nobody sells, we also do <a href="custom-logistics-software-brisbane.html">custom logistics software</a>. But the checklist above works whoever you buy from.</p>'''),
+ dict(file="blog-freight-company-website-checklist.html", title="What to Put on a Freight Company Website | Cardeal Studio",
+  h1="What I'd put on a freight company website", desc="A practical list for carrier and courier websites: services, fleet, compliance, quote forms and the mistakes that cost you enquiries.",
   date="2026-12-02", read="4 min",
-  body='''<p>Most buyers decide in seconds whether a carrier looks capable. Your website should answer their questions before they pick up the phone.</p>
-<h2>Say what you move and where</h2>
-<p>List your services and the regions you serve. A separate page for each main service and region helps visitors find what they need and helps Google understand what you offer.</p>
-<h2>Show your fleet and capabilities</h2>
-<p>Buyers want to know vehicle types, pallet capacity, temperature control, tail-lifts and depot hours. If you are refrigerated or handle dangerous goods, say so clearly.</p>
-<h2>Prove you are compliant</h2>
-<p>Put insurance, accreditations and safety standards in one easy-to-find place. A buyer who has to ask for these may move on to a carrier who lists them.</p>
-<h2>Make quoting easy</h2>
-<p>Use a short form that asks for pickup, delivery, pallet count and timing. Every extra field loses some enquiries, so ask only what you need to quote.</p>
-<h2>Put contact details everywhere</h2>
-<p>Make your phone number tappable on mobile and show your email and service area on every page.</p>
-<h2>Use real photos</h2>
-<p>Show your own trucks, depot and team. Stock photos make every carrier look the same.</p>
-<h2>Load fast on a phone</h2>
-<p>Most visitors arrive on mobile. Heavy pages and large images lose them before they read a word.</p>
-<h2>Common mistakes</h2>
-<ul class="ticks"><li>Rates or capabilities that exist only in a downloadable PDF.</li><li>One page for everything, so no page can rank for a specific search.</li><li>No clear next step on the page.</li><li>Out-of-date information that makes the business look inactive.</li></ul>
-<p>If you want a site built around these points, see our <a href="web-design-transport-companies-brisbane.html">web design for transport companies</a>, and pair it with a complete <a href="local-seo-freight-companies.html">Google Business Profile and local SEO</a>.</p>'''),
- dict(file="blog-google-business-profile-carriers.html", title="Google Business Profile for Carriers | Cardeal Studio",
-  h1="Google Business Profile for carriers: a setup checklist", desc="Set up a Google Business Profile that helps freight and courier businesses appear in local searches. A step-by-step checklist for service-area businesses.",
+  body='''<p>Most freight websites I look at make the same few mistakes, and none of them are about design. They are about not answering the questions a buyer has in the first ten seconds. Here is what I would put on yours.</p>
+<h2>What you move, and where</h2>
+<p>List your services and the regions you cover, and give each main service its own page. It helps visitors find what they need, and it helps Google understand what you actually do.</p>
+<h2>Your fleet and what it can do</h2>
+<p>Buyers want vehicle types, pallet capacity, temperature control, tail-lifts and depot hours. If you run refrigerated vans or carry dangerous goods, say so plainly.</p>
+<h2>Proof that you are compliant</h2>
+<p>Put insurance, accreditations and safety standards somewhere easy to find. A buyer who has to ask for them will often just move on to the carrier who listed them.</p>
+<h2>A quote form that is short</h2>
+<p>Ask for pickup, delivery, pallet count and timing, and not much else. Every extra field loses you a few enquiries.</p>
+<h2>Small things that matter</h2>
+<ul class="ticks"><li>A phone number people can tap on mobile, on every page.</li><li>Real photos of your trucks, depot and team. Stock photos make every carrier look the same.</li><li>Pages that load fast on a phone, because that is where most visitors arrive.</li></ul>
+<h2>What I would stop doing</h2>
+<p>Rates or capabilities that only exist in a PDF. One page that tries to cover everything. No clear next step. Old information that makes the business look closed.</p>
+<p>If you want a site built around this, have a look at <a href="web-design-transport-companies-brisbane.html">web design for transport companies</a>, and pair it with a complete <a href="local-seo-freight-companies.html">Google Business Profile and local SEO</a>.</p>'''),
+ dict(file="blog-google-business-profile-carriers.html", title="Google Business Profile for Carriers: Setup Checklist | Cardeal Studio",
+  h1="Setting up a Google Business Profile for a carrier", desc="A step-by-step Google Business Profile checklist for freight and courier businesses that work across an area and do not have a shopfront.",
   date="2026-12-02", read="4 min",
-  body='''<p>For local searches such as "freight company Brisbane", Google often shows a map with a few businesses before any website. A complete Google Business Profile is how you get into that map.</p>
-<h2>1. Claim and verify the profile</h2>
-<p>Search for your business, claim it or create it, and complete verification. Google may ask for a short video of your depot or vehicles.</p>
-<h2>2. Choose service-area settings</h2>
-<p>If customers do not visit your address, set up as a service-area business and hide the address. List the regions you serve.</p>
-<h2>3. Pick the right primary category</h2>
-<p>Choose the category that best describes your main service, such as trucking company, courier service or logistics service. Add secondary categories for other services.</p>
-<h2>4. Complete every field</h2>
-<p>Add a description, services, opening hours, phone number and website link. Keep your business name, address and phone number identical to your website.</p>
-<h2>5. Add real photos</h2>
-<p>Upload photos of trucks, your depot and your team, and refresh them regularly.</p>
-<h2>6. Ask for reviews</h2>
-<p>After a successful delivery, send customers a link to leave a review, and reply to every review, good or bad. Never buy reviews.</p>
-<h2>7. Post updates</h2>
-<p>Share news such as new routes, new services or seasonal changes so the profile shows recent activity.</p>
-<h2>8. Check performance</h2>
-<p>Review calls, direction requests and searches in the profile each month, and compare them with the data in Google Search Console.</p>
-<p>We set this up as part of our <a href="local-seo-freight-companies.html">local SEO service for freight companies</a>, together with the website pages that support it.</p>'''),
+  body='''<p>Search for something like "freight company Brisbane" and Google usually shows a map with a few businesses before any website. A complete Google Business Profile is how you get onto that map, and it is free. This is the order I would do it in.</p>
+<h2>Claim it and get verified</h2>
+<p>Search for your business, claim it or create it, and finish verification. Google may ask for a short video of your depot or vehicles. Give it a few days.</p>
+<h2>Set it up as a service-area business</h2>
+<p>If customers do not visit your address, hide it and list the regions you serve instead. That also keeps a home address off the internet, which matters for a lot of owner-operators.</p>
+<h2>Pick your categories carefully</h2>
+<p>The primary category does most of the work. Choose the one that best describes your main service, such as trucking company, courier service or logistics service, and add secondary ones for the rest.</p>
+<h2>Fill in everything</h2>
+<p>Description, services, hours, phone and website. Keep your business name and phone number identical to your website, because mismatches confuse Google.</p>
+<h2>Add real photos, then ask for reviews</h2>
+<p>Trucks, depot, team. After a good delivery, send customers the review link, and reply to every review, good or bad. Never buy reviews.</p>
+<h2>Check it monthly</h2>
+<p>The profile shows calls, direction requests and searches. Compare them with Google Search Console and you will see what is actually working.</p>
+<p>We set this up as part of our <a href="local-seo-freight-companies.html">local SEO service</a>, along with the website pages that back it up.</p>'''),
 ]
 
 def build_post(p):
@@ -266,18 +258,20 @@ def build_post(p):
                 "mainEntityOfPage": BASE + "/" + p["file"], "author": {"@type": "Person", "name": "Renato Silva"}, "publisher": PUBLISHER}) \
             + "\n" + breadcrumb([("Home", "index.html"), ("Blog", "blog.html"), (p["h1"], p["file"])])
     html = head(p["title"], p["desc"], p["file"], extra, og_type="article") + header()
-    html += f'<main>\n<section class="hero page-hero"><div class="wrap">\n<h1>{p["h1"]}</h1>\n<p class="lead">By Renato Silva, {datetime.date.fromisoformat(p["date"]).strftime("%-d %B %Y")}. {p["read"]} read.</p>\n</div></section>\n'
-    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}</article></div></section>\n'
-    html += cta("Want help with this?", "Request a free audit and we will reply within 48 hours.") + footer()
+    d = datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")
+    html += f'<main>\n<section class="hero page-hero post-hero"><div class="wrap">\n<p class="byline">{d} &middot; {p["read"]} read</p>\n<h1>{p["h1"]}</h1>\n</div></section>\n'
+    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>Renato Silva</strong><p>I run Cardeal Studio in Brisbane. Logistics software is our core, and I build websites and custom tools for other small businesses too. Questions about this post? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
+    html += '<section class="section more"><div class="wrap"><p><a href="blog.html">&larr; All posts</a></p></div></section>\n' + footer()
     open(p["file"], "w", encoding="utf-8").write(html)
 
 def build_blog_index():
-    cards = "\n".join(f'<article><h3><a href="{p["file"]}">{p["h1"]}</a></h3><p>{p["desc"]}</p><p class="cap">{datetime.date.fromisoformat(p["date"]).strftime("%-d %B %Y")}, {p["read"]} read</p></article>' for p in POSTS)
+    posts = sorted(POSTS, key=lambda p: p["date"], reverse=True)
+    items = "\n".join(f'<article class="entry"><p class="byline">{datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")} &middot; {p["read"]} read</p><h2><a href="{p["file"]}">{p["h1"]}</a></h2><p>{p["desc"]}</p></article>' for p in posts)
     extra = breadcrumb([("Home", "index.html"), ("Blog", "blog.html")])
-    html = head("Freight Software and Website Blog | Cardeal Studio", "Practical guides for carriers and freight businesses on TMS and WMS software, websites and local SEO, from the team at Cardeal Studio.", "blog.html", extra) + header()
-    html += hero("Guides for carriers and freight businesses", "Practical advice on software, websites and getting found online, written by someone who runs freight operations.", ctas=False)
-    html += f'<section class="section"><div class="wrap"><div class="section-head"><h2>Latest articles</h2></div><div class="why-grid">{cards}</div></div></section>\n'
-    html += cta("Need help with any of this?", "Request a free audit and we will reply within 48 hours.") + footer()
+    html = head("Blog | Cardeal Studio", "Notes on building logistics software and websites, from a Brisbane studio that also runs freight operations.", "blog.html", extra) + header()
+    html += hero("The Cardeal Studio blog", "Notes on building logistics software and websites, written by someone who still runs freight operations.", ctas=False)
+    html += f'<section class="section"><div class="wrap"><div class="entries">{items}</div></div></section>\n'
+    html += cta("Got a question or something to build?", "Send a few details and I will reply within 48 hours.") + footer()
     open("blog.html", "w", encoding="utf-8").write(html)
 
 
