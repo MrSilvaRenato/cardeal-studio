@@ -255,12 +255,12 @@ POSTS = [
 def build_post(p):
     extra = ld({"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["h1"], "description": p["desc"],
                 "datePublished": p["date"], "dateModified": p["date"], "image": BASE + "/assets/og-image.png",
-                "mainEntityOfPage": BASE + "/" + p["file"], "author": {"@type": "Person", "name": "Renato Silva"}, "publisher": PUBLISHER}) \
+                "mainEntityOfPage": BASE + "/" + p["file"], "author": {"@type": "Organization", "name": "Cardeal Studio", "url": BASE + "/"}, "publisher": PUBLISHER}) \
             + "\n" + breadcrumb([("Home", "index.html"), ("Blog", "blog.html"), (p["h1"], p["file"])])
     html = head(p["title"], p["desc"], p["file"], extra, og_type="article") + header()
     d = datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")
     html += f'<main>\n<section class="hero page-hero post-hero"><div class="wrap">\n<p class="byline">{d} &middot; {p["read"]} read</p>\n<h1>{p["h1"]}</h1>\n</div></section>\n'
-    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>Renato Silva</strong><p>I run Cardeal Studio in Brisbane. Logistics software is our core, and I build websites and custom tools for other small businesses too. Questions about this post? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
+    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>About the author</strong><p>I run Cardeal Studio in Brisbane. Logistics software is our core, and I build websites and custom tools for other small businesses too. Questions about this post? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
     html += '<section class="section more"><div class="wrap"><p><a href="blog.html">&larr; All posts</a></p></div></section>\n' + footer()
     open(p["file"], "w", encoding="utf-8").write(html)
 
@@ -288,7 +288,7 @@ def build_privacy():
 <h2>Google Search Console</h2>
 <p>We use Google Search Console to see which searches lead to this site. It reports on search activity and does not identify individual visitors.</p>
 <h2>Your rights</h2>
-<p>Ask us to see, correct or delete anything we hold about you by emailing <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>. Cardeal Studio is operated by Renato Silva, ABN 78 624 472 980, Brisbane, Queensland, Australia.</p>
+<p>Ask us to see, correct or delete anything we hold about you by emailing <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>. Cardeal Studio, ABN 78 624 472 980, Brisbane, Queensland, Australia.</p>
 </article></div></section>
 """
     html += footer()
