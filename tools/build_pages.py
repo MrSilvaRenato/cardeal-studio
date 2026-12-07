@@ -59,7 +59,7 @@ def head(title, desc, file, extra="", og_type="website"):
 <meta name="theme-color" content="#0A1A33">
 {FAVICONS}
 {FONTS}
-<link rel="stylesheet" href="style.css?v=20261206">
+<link rel="stylesheet" href="style.css?v=20261207">
 {extra}
 <script src="track.js" defer></script>
 </head>
