@@ -73,7 +73,9 @@ routerAdd("GET", "/api/stats", (e) => {
     humanSince = new Date().toISOString().replace("T", " ");
     try { $os.writeFile("/var/lib/cardeal/human_since.txt", humanSince, 0o664); } catch (_) {}
   }
-  const REAL = "(COALESCE(me,0) = 0 AND (COALESCE(human,0) = 1 OR (created < '" + humanSince + "' AND country = 'AU' AND COALESCE(ua,'') NOT LIKE '%X11%')))";
+  const HUM = "(COALESCE(me,0) = 0 AND COALESCE(human,0) = 1)";
+  const LEG = "(COALESCE(me,0) = 0 AND COALESCE(human,0) = 0 AND created < '" + humanSince + "' AND country = 'AU' AND COALESCE(ua,'') NOT LIKE '%X11%')";
+  const REAL = "(" + HUM + " OR " + LEG + ")";
   const all = (sql, shape, params) => {
     const out = arrayOf(new DynamicModel(shape));
     $app.db().newQuery(sql).bind(params || { since: since }).all(out);
@@ -86,10 +88,11 @@ routerAdd("GET", "/api/stats", (e) => {
   const t = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND " + REAL + "", { views: 0, visitors: 0 })[0];
   const l = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:live} AND " + REAL + "", { n: 0 }, { live: live })[0];
   const auto = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND NOT " + REAL + "", { n: 0 })[0];
+  const ver = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND " + HUM, { views: 0, visitors: 0 })[0];
   const mine = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 1", { n: 0 })[0];
   return e.json(200, {
     days: days,
-    views: t.views, visitors: t.visitors, live: l.n, mine: mine.n, auto: auto.n,
+    views: t.views, visitors: t.visitors, live: l.n, mine: mine.n, auto: auto.n, verified: ver.visitors, verifiedViews: ver.views,
     autoRecent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND NOT " + REAL + " AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 25", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
     daily: all("SELECT substr(created,1,10) AS d, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND " + REAL + " GROUP BY d ORDER BY d", { d: "", views: 0, visitors: 0 }),
     pages: top("path", 15),
@@ -97,7 +100,8 @@ routerAdd("GET", "/api/stats", (e) => {
     sources: top("source", 10),
     devices: top("device", 5),
     countries: top("country", 10),
-    recent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND " + REAL + " AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 30", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
+    recent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND " + HUM + " AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 30", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
+    likely: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND " + LEG + " AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 30", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
     regions: all("SELECT country AS c, region AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND " + REAL + " AND region != '' GROUP BY country, region ORDER BY n DESC LIMIT 20", { c: "", k: "", n: 0 }),
   });
 }, $apis.requireSuperuserAuth());
