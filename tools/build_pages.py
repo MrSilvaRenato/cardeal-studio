@@ -163,7 +163,7 @@ SERVICES = [
   faqs=[("How long does custom logistics software take?", "A working first release is scoped early and delivered in stages. Timing depends on how much your workflows differ from our existing core."),
         ("Can you connect to Xero or our current system?", "Cardeal Core already syncs invoices to Xero. Other integrations are scoped during the audit."),
         ("Do I own the software?", "Custom code is delivered in a repository under your account. If you license one of our products instead, we agree the terms up front.")],
-  rel=[("Cardeal Core: carrier TMS and WMS software", "carrier-tms-wms-software.html"), ("TMS vs WMS: what a small carrier needs", "blog-tms-vs-wms-small-carrier.html"), ("Web design for transport companies", "web-design-transport-companies-brisbane.html")],
+  rel=[("Cardeal Core: carrier TMS and WMS software", "carrier-tms-wms-software.html"), ("TMS vs WMS: what a carrier needs", "blog-tms-vs-wms-small-carrier.html"), ("Web design for transport companies", "web-design-transport-companies-brisbane.html")],
   cta=("Tell us what your operation needs", "Request a free audit and we will reply within 48 hours with a plan and a fixed quote.")),
  dict(file="local-seo-freight-companies.html", name="Local SEO for freight companies",
   title="Local SEO for Freight Companies | Cardeal Studio",
@@ -203,17 +203,17 @@ def build_service(s):
 
 # ---------------------------------------------------------------- blog
 POSTS = [
- dict(file="blog-tms-vs-wms-small-carrier.html", title="TMS vs WMS: Which Should a Small Carrier Buy First? | Cardeal Studio",
-  h1="TMS or WMS first? How a small carrier should decide", desc="A TMS runs freight on the move and a WMS runs freight in storage. How a small carrier can work out which one to buy first, and what to ask vendors.",
+ dict(file="blog-tms-vs-wms-small-carrier.html", title="TMS vs WMS: Which Should a Carrier Buy First? | Cardeal Studio",
+  h1="TMS or WMS first? How a carrier should decide", desc="A TMS runs freight on the move and a WMS runs freight in storage. How a carrier can work out which one to buy first, and what to ask vendors.",
   date="2026-12-02", read="4 min",
-  body='''<p>If you run a small carrier and start shopping for software, two acronyms show up straight away: TMS and WMS. Vendors love to sell both at once, which is usually a mistake. Here is how to think about it.</p>
+  body='''<p>If you run a carrier and start shopping for software, two acronyms show up straight away: TMS and WMS. Vendors love to sell both at once, which is usually a mistake. Here is how to think about it.</p>
 <p>A TMS (transport management system) looks after freight while it moves: jobs, drivers, vehicles, proof of delivery, rates and invoices. A WMS (warehouse management system) looks after freight while it sits still: receiving, locations, picking, pallet labels and storage billing.</p>
 <h2>Start with the pain you have this week</h2>
 <p>Ask which of the two is eating your hours right now. If you mostly pick up and deliver and rarely hold stock, you want a TMS. A WMS would only add screens for your team to fill in.</p>
 <p>If you store pallets for customers and deliver them on request, you will end up needing both, and they have to talk to each other. Otherwise somebody is retyping orders at 6am. And if you run linehaul between cities, look for a TMS that can book by the pallet and by the whole truck, with lanes and trip costs, so you can see which runs actually make money.</p>
 <h2>What to ask a vendor</h2>
 <ul class="ticks"><li>How many steps does it take to create a job? Fewer is better, for your staff and for customers who book themselves.</li><li>Can customers book and track in a portal, and see only their own rates?</li><li>Does it invoice, and does it sync with your accounting software?</li><li>Can current data be imported, previewed and undone if the import goes wrong?</li><li>When something breaks or a change is needed, who is the contact, and how long does it take?</li></ul>
-<p>That last question matters more than any feature list. Small carriers do things their own way, and a system that bends to your rules beats one that makes your team work around it.</p>
+<p>That last question matters more than any feature list. Every carrier does things its own way, and a system that bends to your rules beats one that makes your team work around it.</p>
 <h2>Full disclosure</h2>
 <p>Cardeal Studio builds one of these: <a href="carrier-tms-wms-software.html">Cardeal Core</a>, a TMS and WMS in one configurable system, so this view is not neutral. For something specific that nobody sells, we also do <a href="custom-logistics-software-brisbane.html">custom logistics software</a>. But the checklist above works whoever you buy from.</p>'''),
  dict(file="blog-freight-company-website-checklist.html", title="What to Put on a Freight Company Website | Cardeal Studio",
@@ -260,7 +260,7 @@ def build_post(p):
     html = head(p["title"], p["desc"], p["file"], extra, og_type="article") + header()
     d = datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")
     html += f'<main>\n<section class="hero page-hero post-hero"><div class="wrap">\n<p class="byline">{d} &middot; {p["read"]} read</p>\n<h1>{p["h1"]}</h1>\n</div></section>\n'
-    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>About Cardeal Studio</strong><p>Cardeal Studio is a Brisbane software studio. Logistics software is our core, and we also build websites and custom tools for other small businesses. Questions about this article? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
+    html += f'<section class="section"><div class="wrap"><article class="post">{p["body"]}<aside class="author"><strong>About Cardeal Studio</strong><p>Cardeal Studio is a Brisbane software studio. Logistics software is our core, and we also build websites and custom tools for other businesses. Questions about this article? Email <a href="mailto:info@cardealstudio.com.au">info@cardealstudio.com.au</a>.</p></aside></article></div></section>\n'
     html += '<section class="section more"><div class="wrap"><p><a href="blog.html">&larr; All posts</a></p></div></section>\n' + footer()
     open(p["file"], "w", encoding="utf-8").write(html)
 
@@ -329,7 +329,7 @@ def patch_existing():
         if f in crumbs and "BreadcrumbList" not in s:
             s = s.replace("</head>", breadcrumb([("Home", "index.html"), ("Products", "index.html#products"), (crumbs[f], f)]) + "\n</head>", 1)
         if f in crumbs and 'class="related"' not in s:
-            rel = {"carrier-tms-wms-software.html": [("TMS vs WMS: what a small carrier needs", "blog-tms-vs-wms-small-carrier.html"), ("Custom logistics software in Brisbane", "custom-logistics-software-brisbane.html")],
+            rel = {"carrier-tms-wms-software.html": [("TMS vs WMS: what a carrier needs", "blog-tms-vs-wms-small-carrier.html"), ("Custom logistics software in Brisbane", "custom-logistics-software-brisbane.html")],
                    "club-management-software.html": [("Web design and software for your business", "index.html#services"), ("Custom software development in Brisbane", "custom-logistics-software-brisbane.html")],
                    "airbnb-guest-guide-software.html": [("Web design for your business", "web-design-transport-companies-brisbane.html"), ("Local SEO and Google Business Profile", "local-seo-freight-companies.html")]}[f]
             s = s.replace('<section class="section dark">', related(rel) + '<section class="section dark">', 1)
