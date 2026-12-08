@@ -61,7 +61,7 @@ def head(title, desc, file, extra="", og_type="website"):
 {FONTS}
 <link rel="stylesheet" href="style.css?v=20261207">
 {extra}
-<script src="track.js" defer></script>
+<script src="track.js?v=20261208" defer></script>
 </head>
 <body>
 '''
@@ -334,7 +334,7 @@ def patch_existing():
                    "airbnb-guest-guide-software.html": [("Web design for your business", "web-design-transport-companies-brisbane.html"), ("Local SEO and Google Business Profile", "local-seo-freight-companies.html")]}[f]
             s = s.replace('<section class="section dark">', related(rel) + '<section class="section dark">', 1)
         if f != "404.html" and "track.js" not in s:
-            s = s.replace("</head>", '<script src="track.js" defer></script>\n</head>', 1)
+            s = s.replace("</head>", '<script src="track.js?v=20261208" defer></script>\n</head>', 1)
         if s != o:
             open(f, "w", encoding="utf-8").write(s)
 
