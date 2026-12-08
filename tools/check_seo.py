@@ -79,7 +79,7 @@ for f, p in pages.items():
 for f, p in pages.items():
     for h in p.links:
         if h.startswith(("http", "mailto:", "tel:")): continue
-        path, _, frag = h.partition("#")
+        path, _, frag = h.partition("#"); path = path.split("?")[0]
         target = path or f
         if not os.path.exists(target): fail(f, f"broken link {h}"); continue
         if frag and target in pages and frag not in pages[target].ids: fail(f, f"missing anchor {h}")

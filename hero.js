@@ -271,6 +271,11 @@
   /* Lead form: posts to our own server (/api/contact), which saves it and emails us. */
   var form = document.getElementById("lead-form"), note = document.getElementById("form-note");
   if (!form) return;
+  // Links like /?need=core#contact (from the Cardeal Core site) preselect the product demo
+  try {
+    var want = { core: "A demo of Cardeal Core", pathwayhq: "A demo of PathwayHQ", hostflows: "A demo of HostFlows" }[new URLSearchParams(location.search).get("need")];
+    if (want) for (var i = 0; i < form.need.options.length; i++) if (form.need.options[i].text === want) form.need.selectedIndex = i;
+  } catch (x) {}
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (form.hp_trap.value) return; // honeypot: bots fill this hidden field
