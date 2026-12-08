@@ -14,6 +14,19 @@ routerAdd("POST", "/api/track", (e) => {
   let path = clip(body.p, 300);
   if (path.charAt(0) !== "/") path = "/" + path;
 
+  // Human signal: the page reported a scroll, tap, key or mouse move. Mark this visitor's latest view of the page as a person.
+  if (body.h) {
+    try {
+      const ip0 = e.request.header.get("X-Real-IP") || e.realIP();
+      const day0 = new Date().toISOString().slice(0, 10);
+      const vid0 = $security.sha256(ip0 + "|" + ua + "|" + day0 + "|" + ($os.getenv("TRACK_SALT") || "change-me")).slice(0, 16);
+      const hit = $app.findFirstRecordByFilter("visits", "vid = {:v} && path = {:p} && human = false", { v: vid0, p: path });
+      hit.set("human", true);
+      $app.save(hit);
+    } catch (_) {}
+    return e.noContent(204);
+  }
+
   let ref = "";
   const m = String(body.r || "").match(/^https?:\/\/([^\/?#]+)/i);
   if (m) ref = m[1].toLowerCase().replace(/^www\./, "");
@@ -59,23 +72,25 @@ routerAdd("GET", "/api/stats", (e) => {
     return JSON.parse(JSON.stringify(out));
   };
   const top = (col, limit) => all(
-    "SELECT " + col + " AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND " + col + " != '' GROUP BY " + col + " ORDER BY n DESC LIMIT " + limit,
+    "SELECT " + col + " AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1 AND " + col + " != '' GROUP BY " + col + " ORDER BY n DESC LIMIT " + limit,
     { k: "", n: 0 });
 
-  const t = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0", { views: 0, visitors: 0 })[0];
-  const l = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:live} AND COALESCE(me,0) = 0", { n: 0 }, { live: live })[0];
+  const t = all("SELECT COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1", { views: 0, visitors: 0 })[0];
+  const l = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:live} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1", { n: 0 }, { live: live })[0];
+  const auto = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 0", { n: 0 })[0];
   const mine = all("SELECT COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 1", { n: 0 })[0];
   return e.json(200, {
     days: days,
-    views: t.views, visitors: t.visitors, live: l.n, mine: mine.n,
-    daily: all("SELECT substr(created,1,10) AS d, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 GROUP BY d ORDER BY d", { d: "", views: 0, visitors: 0 }),
+    views: t.views, visitors: t.visitors, live: l.n, mine: mine.n, auto: auto.n,
+    autoRecent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 0 AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 25", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
+    daily: all("SELECT substr(created,1,10) AS d, COUNT(*) AS views, COUNT(DISTINCT vid) AS visitors FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1 GROUP BY d ORDER BY d", { d: "", views: 0, visitors: 0 }),
     pages: top("path", 15),
     referrers: top("referrer", 10),
     sources: top("source", 10),
     devices: top("device", 5),
     countries: top("country", 10),
-    recent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 60", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
-    regions: all("SELECT country AS c, region AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND region != '' GROUP BY country, region ORDER BY n DESC LIMIT 20", { c: "", k: "", n: 0 }),
+    recent: all("SELECT ip, MAX(created) AS last, COUNT(*) AS n, MAX(region) AS region, MAX(country) AS country, MAX(device) AS device, MAX(referrer) AS referrer, MAX(source) AS source, MAX(ua) AS ua FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1 AND ip != '' GROUP BY ip ORDER BY last DESC LIMIT 30", { ip: "", last: "", n: 0, region: "", country: "", device: "", referrer: "", source: "", ua: "" }),
+    regions: all("SELECT country AS c, region AS k, COUNT(*) AS n FROM visits WHERE created >= {:since} AND COALESCE(me,0) = 0 AND COALESCE(human,0) = 1 AND region != '' GROUP BY country, region ORDER BY n DESC LIMIT 20", { c: "", k: "", n: 0 }),
   });
 }, $apis.requireSuperuserAuth());
 

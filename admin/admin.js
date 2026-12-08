@@ -84,9 +84,9 @@
     var o = /Windows/.test(ua) ? "Windows" : /iPhone|iPad/.test(ua) ? "iOS" : /Android/.test(ua) ? "Android" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
     return b + (o ? " on " + o : "");
   }
-  function visitorsTable(rows) {
-    if (!rows || !rows.length) return '<p class="empty">No visitor addresses yet. They appear as new visits arrive.</p>';
-    return '<div class="scroll"><table class="vt"><thead><tr><th>Last seen</th><th>IP address</th><th>Where</th><th>Device</th><th>Pages</th><th>From</th></tr></thead><tbody>' +
+  function visitorsTable(rows, none) {
+    if (!rows || !rows.length) return '<p class="empty">' + (none || "No visitor addresses yet. They appear as new visits arrive.") + '</p>';
+    return '<div class="scroll box"><table class="vt"><thead><tr><th>Last seen</th><th>IP address</th><th>Where</th><th>Device</th><th>Pages</th><th>From</th></tr></thead><tbody>' +
       rows.map(function (r) {
         return "<tr><td>" + esc(when(r.last)) + "</td><td><code>" + esc(r.ip) + "</code></td><td>" + esc((r.region || "") + (r.country ? (r.region ? ", " : "") + country(r.country) : "")) +
           "</td><td>" + esc(browser(r.ua)) + (r.device ? " (" + esc(r.device) + ")" : "") + "</td><td>" + num(r.n) + "</td><td>" + esc(r.referrer || r.source || "Direct") + "</td></tr>";
@@ -99,12 +99,13 @@
       m.innerHTML =
         '<div class="row"><h1 style="font-size:22px;margin:0" class="grow">Traffic</h1><label style="display:flex;align-items:center;gap:8px">Period<select id="period" style="width:auto">' +
         [7, 30, 90, 365].map(function (d) { return '<option value="' + d + '"' + (d === days ? " selected" : "") + ">Last " + d + " days</option>"; }).join("") + "</select></label></div>" +
-        '<div class="tiles"><div class="tile"><b>' + num(s.views) + '</b><span>Page views</span></div>' +
-        '<div class="tile"><b>' + num(s.visitors) + '</b><span>Visitors (counted per day)</span></div>' +
+        '<div class="tiles"><div class="tile"><b>' + num(s.views) + '</b><span>Page views by real visitors</span></div>' +
+        '<div class="tile"><b>' + num(s.visitors) + '</b><span>Real visitors (counted per day)</span></div>' +
         '<div class="tile"><b>' + (s.visitors ? (s.views / s.visitors).toFixed(1) : "0") + '</b><span>Pages per visitor</span></div>' +
         '<div class="tile live"><b>' + num(s.live) + '</b><span>Views in the last 30 minutes</span></div></div>' +
         '<div class="card"><h2>Views per day</h2>' + chart(s.daily, Math.min(days, 90)) + "</div>" +
-        '<div class="card"><h2>Recent visitors</h2><p class="empty" style="margin:0 0 10px">Your own visits are left out (' + num(s.mine || 0) + ' in this period): any address that logged into the admin is treated as you, and so is a browser you mark below. Known bots are never counted. IP addresses are deleted after 30 days.</p>' + visitorsTable(s.recent) +
+        '<div class="card"><h2>Recent real visitors</h2><p class="empty" style="margin:0 0 10px">A visit counts as real once the page sees a scroll, tap or key press. Counting started on the day this was added, so older visits show under automated or unverified. Your own visits (' + num(s.mine || 0) + ') are left out.</p>' + visitorsTable(s.recent, "No real visitors yet. They appear when someone scrolls or taps a page.") +
+        '<details class="auto"><summary>Automated or unverified traffic: ' + num(s.auto || 0) + ' visits</summary><p class="empty" style="margin:8px 0">Mostly crawlers and scanners (often from data centres). These are not counted above. IP addresses are deleted after 30 days.</p>' + visitorsTable(s.autoRecent, "None in this period.") + "</details>" +
         '<p style="margin:12px 0 0"><button type="button" id="meBtn" class="btn ghost"></button></p></div>' +
         '<div class="grid"><div class="card"><h2>Top pages</h2>' + list(s.pages, function (r) { return r.k; }) + "</div>" +
         '<div class="card"><h2>Where visitors are (state or region)</h2>' + list(s.regions, function (r) { return r.k + (r.c ? ", " + country(r.c) : ""); }, "No regions yet. They appear once the Nginx GeoIP setup is on.") + "</div>" +
