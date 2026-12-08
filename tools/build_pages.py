@@ -117,7 +117,7 @@ PUBLISHER = {"@type": "Organization", "name": "Cardeal Studio", "url": BASE + "/
 SERVICES = [
  dict(file="web-design-transport-companies-brisbane.html", name="Web design for transport companies",
   title="Transport Company Web Design Brisbane | Cardeal Studio",
-  desc="Fast, custom websites for Brisbane carriers, couriers and freight businesses. Built by a logistics operator to win quote requests and rank locally.",
+  desc="Fast, custom websites for Brisbane carriers, couriers and freight businesses. Built to win quote requests and rank locally.",
   h1="Web design for transport and freight companies in Brisbane",
   lead="Buyers choosing a carrier look for proof you can handle their freight: your fleet, coverage, compliance and how quickly you quote. We build sites that show it clearly and make asking for a quote easy.",
   grid=("What your website needs to do", "Four jobs matter most to a buyer comparing carriers.", [
@@ -268,8 +268,8 @@ def build_blog_index():
     posts = sorted(POSTS, key=lambda p: p["date"], reverse=True)
     items = "\n".join(f'<article class="entry"><p class="byline">{datetime.date.fromisoformat(p["date"][:10]).strftime("%-d %B %Y")} &middot; {p["read"]} read</p><h2><a href="{p["file"]}">{p["h1"]}</a></h2><p>{p["desc"]}</p></article>' for p in posts)
     extra = breadcrumb([("Home", "index.html"), ("Blog", "blog.html")])
-    html = head("Blog | Cardeal Studio", "Practical notes on logistics software, websites and getting found online, from a Brisbane studio that works in freight operations every day.", "blog.html", extra) + header()
-    html += hero("Insights", "Practical notes on logistics software, websites and getting found online, from a Brisbane studio that works in freight operations every day.", ctas=False)
+    html = head("Blog | Cardeal Studio", "Practical notes on logistics software, websites and getting found online, from a Brisbane software studio focused on logistics.", "blog.html", extra) + header()
+    html += hero("Insights", "Practical notes on logistics software, websites and getting found online, from a Brisbane software studio focused on logistics.", ctas=False)
     html += f'<section class="section"><div class="wrap"><div class="entries">{items}</div></div></section>\n'
     html += cta("Got a question or something to build?", "Send a few details and we will reply within 48 hours.") + footer()
     open("blog.html", "w", encoding="utf-8").write(html)
